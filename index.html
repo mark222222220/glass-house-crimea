@@ -3,24 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FCF3E8">
+<meta name="theme-color" content="#f8f3ec">
 <meta property="og:title" content="Гласс-Хаус Крым — стеклопакеты из Евпатории">
-<meta property="og:image" content="https://mark222222220.github.io/glass-house-crimea/assets/photos/aya.jpg">
+<meta property="og:image" content="https://mark222222220.github.io/glass-house-crimea/assets/photos/horizon.jpg">
 <title>Гласс-Хаус Крым — производство стеклопакетов в Евпатории</title>
-<meta name="description" content="Стеклопакеты для квартир, частных домов и бизнеса. Производим в Евпатории с 2014 года. Сравните виды стекла, оцените размеры по фото и запросите стоимость.">
-<link rel="icon" href="assets/mark.svg?v=arc3">
-<link rel="stylesheet" href="style.css?v=arc3">
+<meta name="description" content="Завод «Гласс-Хаус Крым» с 2011 года производит стеклопакеты в Евпатории. Линия Peter Lisec, резка стекла, шпросы и плёнки. Замер, доставка и монтаж.">
+<link rel="icon" href="assets/mark.svg?v=sealed">
+<link rel="preload" href="assets/fonts/prata.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=sealed">
 <script>
 // Only file:// needs inline media for WebGL and Web Audio. Over HTTPS the
 // browser downloads a single picture and waits for a tap to load the audio.
-window.coastImages={wide:'assets/photos/aya.jpg',tall:'assets/photos/cape.jpg',home:'assets/gallery/home.webp',office:'assets/gallery/office.webp'}
+window.coastImages={wide:'assets/photos/horizon.jpg',tall:'assets/photos/bay.jpg',home:'assets/gallery/home.webp',office:'assets/gallery/office.webp'}
 if(location.protocol==='file:')document.write('<script src="assets/js/photos.js"><\/script><script src="assets/js/home.js"><\/script><script src="assets/js/office.js"><\/script><script src="assets/js/sound.js"><\/script>')
 </script>
-<link rel="stylesheet" href="lab.css?v=arc3">
-<link rel="stylesheet" href="measure.css?v=arc3">
+<link rel="stylesheet" href="lab.css?v=sealed">
+<link rel="stylesheet" href="measure.css?v=sealed">
+<link rel="stylesheet" href="decor.css?v=sealed">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="scene" viewBox="0 0 24 24"><rect x="2.5" y="4.25" width="19" height="15.5" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5.2-4.8 3.2 2.8 4.7-5 5.4 6"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-9v4"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
 <symbol id="sun" viewBox="0 0 32 26"><path d="M1 18h30M6 22h20M12 25h8M8 18a8 8 0 0 1 16 0M16 1v5M4 5l4 4m16 0 4-4M2 12l3 1m22 0 3-1"/></symbol>
 <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
@@ -31,87 +36,96 @@ if(location.protocol==='file:')document.write('<script src="assets/js/photos.js"
 <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
 </svg>
 <div class="landscape" aria-hidden="true"><img id="coast" alt="" fetchpriority="high"><div class="filter"></div></div>
-<script>document.getElementById('coast').src=window.coastImages[matchMedia('(max-aspect-ratio: 4/5)').matches?'tall':'wide']</script>
-<div id="glass" aria-hidden="true"><canvas id="model"></canvas></div>
+<script>document.getElementById('coast').src=window.coastImages[matchMedia('(max-width:900px),(max-aspect-ratio:4/5)').matches?'tall':'wide']</script>
+<div id="glass" aria-hidden="true"><div class="cast"></div><canvas id="model"></canvas></div>
 <main>
 <section class="hero" id="home">
   <header class="mast">
     <a class="wordmark" href="#home" aria-label="Гласс-Хаус Крым — главная"><img width="200" height="207" src="assets/arc-web.png" alt=""><span lang="en">Glass House<small>Crimea</small></span></a>
     <nav id="nav" aria-label="Основное меню">
       <div class="nav-group">
-        <button id="catalog" aria-controls="subnav" aria-expanded="false">Продукция <svg><use href="#chevron"/></svg></button>
+        <button id="catalog" aria-controls="subnav" aria-expanded="false">Продукция <svg aria-hidden="true"><use href="#chevron"/></svg></button>
         <div id="subnav">
-          <a href="#unit">Конструкция стеклопакета</a><a href="#types">Виды стеклопакетов</a>
-          <a href="#applications">Подбор по задаче</a><button data-lab>Сравнить шум и тепло</button>
+          <a href="#types">Виды стеклопакетов</a><a href="#unit">Конструкция</a><a href="#applications">Подбор стекла</a><button data-lab>Шум и тепло</button><button data-decor>Декоративная раскладка</button>
         </div>
       </div>
-      <a href="#factory">О компании</a><a href="#faq">Вопросы</a><a href="#contact">Контакты</a>
-      <a class="nav-order" href="#request">Получить расчёт <svg><use href="#external"/></svg></a>
-      <a class="mob mob-tel" href="tel:+79884647139">+7 988 464-71-39</a>
+      <a href="#factory">О заводе</a><a href="#partners">Партнёрам</a><a href="#contact">Контакты</a>
+      <a class="nav-order mob" href="#request">Запросить расчёт <svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="mob mob-tel" href="tel:+79788200406">+7 978 820-04-06</a>
     </nav>
-    <a class="phone" href="tel:+79884647139" aria-label="Позвонить +7 988 464-71-39"><svg><use href="#call"/></svg><span>+7 988 464-71-39</span></a>
+    <a class="phone" href="tel:+79788200406" aria-label="Позвонить на завод, +7 978 820-04-06"><svg aria-hidden="true"><use href="#call"/></svg><span>+7 978 820-04-06</span></a>
     <button class="menu mob" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
   </header>
   <div class="hero-body">
     <div class="hero-text">
-      <div class="origin"><svg><use href="#sun"/></svg> Производство в Евпатории с 2014 года</div>
-      <h1>Стеклопакеты<br><em>из Крыма</em></h1>
-      <p>Изготовим по вашим размерам для квартиры, частного дома или&nbsp;бизнеса.</p>
-      <div class="actions"><a class="btn" href="#request">Получить расчёт<svg><use href="#external"/></svg></a>
-      <button class="listen" data-lab><svg viewBox="0 0 24 24"><path d="M2 10v4m4-7v10m4-14v18m4-15v12m4-10v8m4-6v4"/></svg>Шум и тепло</button></div>
+      <div class="origin">Евпатория, Крым <b></b> с 2011 года</div>
+      <h1>Завод<br><em>стеклопакетов</em></h1>
+      <p>Изготавливаем по вашим размерам на&nbsp;линии Peter&nbsp;Lisec. Доставляем по&nbsp;Крыму.</p>
+      <div class="actions">
+        <a class="btn" href="#request">Запросить расчёт <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <button class="listen" data-lab><svg aria-hidden="true"><use href="#audio"/></svg> Шум и тепло</button>
+      </div>
     </div>
     <div class="view" data-scene="0">
-      <a class="explore" href="#unit" aria-label="Разобрать стеклопакет"><i></i><span>Как устроен</span></a>
+      <a class="explore" href="#unit" aria-label="Рассмотреть устройство стеклопакета"><i></i></a>
     </div>
   </div>
   <div class="hero-foot">
+    <a class="down" href="#unit"><i class="ring"><svg aria-hidden="true"><use href="#arrow"/></svg></i>Устройство стеклопакета</a>
+    <div class="scene-choice"><button class="scenery" aria-label="Сменить вид за стеклом" aria-expanded="false"><svg aria-hidden="true"><use href="#scene"/></svg> <span>Сменить вид</span></button>
     <div class="vistas" role="group" aria-label="Выберите вид за стеклом">
-      <button data-vista="sea" aria-label="Побережье Крыма" aria-pressed="true"><img src="assets/thumbs/sea.webp" decoding="async" fetchpriority="low" alt=""></button>
+      <button data-vista="sea" aria-label="Крымское побережье" aria-pressed="true"><img src="assets/thumbs/sea.webp" decoding="async" fetchpriority="low" alt=""></button>
       <button data-vista="home" aria-label="Дом с террасой" aria-pressed="false"><img src="assets/thumbs/home.webp" decoding="async" fetchpriority="low" alt=""></button>
       <button data-vista="office" aria-label="Городской фасад" aria-pressed="false"><img src="assets/thumbs/office.webp" decoding="async" fetchpriority="low" alt=""></button>
-      <span>Сменить вид</span>
+      
     </div>
-    <a class="down" href="#unit" aria-label="Перейти к конструкции"><svg><use href="#arrow"/></svg></a>
+    </div>
     <div class="sample">
-      <button class="sample-link" aria-label="Подробнее о выбранном стеклопакете"><small>Тип стеклопакета</small><span id="current" aria-live="polite">Энергосберегающий</span></button>
-      <button class="ring prev" aria-label="Предыдущий тип стеклопакета"><svg><use href="#arrow"/></svg></button>
-      <button class="ring next" aria-label="Следующий тип стеклопакета"><svg><use href="#arrow"/></svg></button>
+      <button class="ring prev" aria-label="Предыдущий тип стеклопакета"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="sample-link" aria-label="Характеристики выбранного стеклопакета"><small id="sample-count">01 / 04</small><span id="current" aria-live="polite">Энергосберегающий</span></button>
+      <button class="ring next" aria-label="Следующий тип стеклопакета"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
     </div>
   </div>
 </section>
-<section class="structure light sheet" id="unit">
-  <div class="view" data-scene="1"><div class="model-tools"><button class="turn"><svg><use href="#rotation"/></svg>Повернуть модель</button><label class="explode">В сборе<input id="spread" aria-label="Расстояние между слоями" type="range" min="0" max="100" value="90"><span>По слоям</span></label></div></div>
+<section class="structure sheet" id="unit">
+  <div class="view" data-scene="1">
+    <div class="model-tools">
+     <div><button class="turn"><svg aria-hidden="true"><use href="#rotation"/></svg> Повернуть</button><button class="macro" aria-pressed="false"><svg aria-hidden="true"><use href="#zoom"/></svg> Кромка крупно</button></div>
+     <label class="explode">В сборе<input id="spread" aria-label="Раздвинуть стёкла" type="range" min="0" max="100" value="0">По слоям</label>
+    </div>
+  </div>
   <div class="copy">
-    <span class="eyebrow">Интерактивная модель</span><h2>Как устроен <br>стеклопакет</h2>
+    <div class="intro"><span class="eyebrow">Конструкция</span><h2>Как устроен<br><em>стеклопакет</em></h2></div>
     <div class="switch" aria-label="Число камер" role="group">
-      <button data-chambers="1" aria-pressed="false">Одна камера</button><button data-chambers="2" aria-pressed="true">Две камеры</button>
+      <button data-chambers="1" aria-pressed="true">Одна камера</button><button data-chambers="2" aria-pressed="false">Две камеры</button>
     </div>
-    <p id="unit-text" aria-live="polite">Три стекла и две герметичные камеры между ними. Такая конструкция помогает сохранить тепло в жилых комнатах зимой.</p>
+    <p id="unit-text" aria-live="polite">Два стекла по 4 мм, между ними герметичная камера 16 мм. Толщина пакета — 24 мм.</p>
     <div class="parts"><button data-part="0" aria-pressed="true">Стекло</button><button data-part="1" aria-pressed="false">Рамка</button><button data-part="2" aria-pressed="false">Герметик</button></div>
-    <p id="description">Стёкла пропускают свет. Покрытие на внутренней стороне одного из них помогает отражать тепло обратно в комнату.</p>
-    <button class="under" data-lab>Сравнить шум и теплопотери<svg><use href="#external"/></svg></button>
+    <p id="description">Толщину и покрытие выбираем с учётом размеров окна, шума с улицы и того, сколько солнца попадает в комнату.</p>
+    <button class="under" data-lab>Сравнить шум и теплопотери <svg aria-hidden="true"><use href="#external"/></svg></button>
   </div>
 </section>
-<section class="products light sheet" id="types">
+<section class="products sheet" id="types">
   <div class="copy">
-    <span class="eyebrow">Продукция</span><h2>Виды <br>стеклопакетов</h2>
+    <div class="intro"><span class="eyebrow">Продукция</span><h2>Виды <em>стекла</em></h2></div>
     <div class="choices">
-      <div><button aria-expanded="true" aria-controls="energy">Энергосберегающие<i></i></button><p id="energy">Для спальни, детской или гостиной. Тонкое низкоэмиссионное покрытие отражает часть теплового излучения обратно в комнату. Зимой у окна будет комфортнее.</p></div>
-      <div><button aria-expanded="false" aria-controls="multi">Мультифункциональные<i></i></button><p id="multi" hidden>Для солнечных фасадов и больших окон. Покрытие ограничивает приток солнечного тепла летом и помогает удержать его зимой. При выборе учтём сторону света и желаемую освещённость.</p></div>
-      <div><button aria-expanded="false" aria-controls="safe">Ударостойкие<i></i></button><p id="safe" hidden>Для витрин и окон на нижних этажах. При повреждении защитная плёнка удерживает осколки вместе. Нужные толщину стекла и класс защиты укажите в запросе.</p></div>
+      <div><button aria-expanded="true" aria-controls="energy">Энергосберегающее<i></i></button><p id="energy">На внутренней стороне стекла тонкое покрытие отражает часть тепла обратно в комнату. По умолчанию заполняем камеры аргоном.</p></div>
+      <div><button aria-expanded="false" aria-controls="multi">Мультифункциональное<i></i></button><p id="multi" hidden>Для больших окон на солнечной стороне. Летом покрытие ограничивает нагрев комнаты, а зимой помогает сохранить тепло. Камеры заполняем аргоном.</p></div>
+      <div><button aria-expanded="false" aria-controls="safe">Ударостойкое<i></i></button><p id="safe" hidden>Для витрин и окон на первых этажах подберём триплекс, закалённое стекло или защитную плёнку. Если для проекта нужен определённый класс защиты, укажите его в заявке.</p></div>
+      <div><button aria-expanded="false" aria-controls="solar">Солнцезащитное<i></i></button><p id="solar" hidden>Рефлекторное стекло отражает часть солнечной энергии. Подберём оттенок и светопропускание для вашего фасада. Стандартное заполнение камер — аргон.</p></div>
     </div>
-    <a href="#request" class="under">Запросить стоимость<svg><use href="#external"/></svg></a>
+    <a href="#request" class="under">Рассчитать по размерам <svg aria-hidden="true"><use href="#external"/></svg></a>
   </div>
-  <div class="view" data-scene="2"><div class="spec-label"><span id="spec-tag">Сохраняет тепло</span><button data-lab>Сравнить <svg><use href="#external"/></svg></button></div></div>
+  <div class="view" data-scene="2"><div class="spec-label"><span id="spec-tag">Сохраняет тепло</span><button data-lab>Сравнить <svg aria-hidden="true"><use href="#external"/></svg></button></div></div>
   <div class="applications" id="applications">
-    <div class="apply-head"><span class="eyebrow">Подбор по задаче</span><h2>Где будет окно?</h2></div>
+    <div class="apply-head"><span class="eyebrow">Подбор стекла</span><h2>Для вашего <em>проекта</em></h2></div>
     <div class="cases">
       <button class="case" data-use="0" aria-pressed="true"><img loading="lazy" src="assets/gallery/interior.webp" alt="Просторная гостиная с видом на море"><span>Квартира</span><i><svg><use href="#arrow"/></svg></i></button>
       <button class="case" data-use="1" aria-pressed="false"><img loading="lazy" src="assets/gallery/home.webp" alt="Панорамное остекление дома с террасой"><span>Частный дом</span><i><svg><use href="#arrow"/></svg></i></button>
       <button class="case" data-use="2" aria-pressed="false"><img loading="lazy" src="assets/gallery/office.webp" alt="Остеклённый фасад офиса"><span>Бизнес</span><i><svg><use href="#arrow"/></svg></i></button>
     </div>
-    <div class="goal"><h3>Что для вас важнее?</h3>
-      <div class="preferences" role="group" aria-label="Что для вас важнее">
+    <div class="goal"><h3>Что важно при выборе?</h3>
+      <div class="preferences" role="group" aria-label="Задача">
         <button data-goal="0" aria-pressed="true">Тепло</button>
         <button data-goal="1" aria-pressed="false">Защита от солнца</button>
         <button data-goal="2" aria-pressed="false">Прочность</button>
@@ -120,69 +134,84 @@ if(location.protocol==='file:')document.write('<script src="assets/js/photos.js"
     </div>
     <div class="recommend" aria-live="polite">
       <strong id="use-title">Энергосберегающий стеклопакет</strong>
-      <p id="use-copy">Для жилой комнаты рассмотрите стекло с низкоэмиссионным покрытием. Оно помогает удерживать тепло со стороны комнаты. Для замены уточните толщину старого стеклопакета.</p>
-      <a href="#request" id="use-apply" class="under">Подобрать для квартиры <svg><use href="#external"/></svg></a>
+      <p id="use-copy">Для спальни или гостиной подойдёт стекло с низкоэмиссионным покрытием. Оно отражает часть тепла обратно в комнату.</p>
+      <a href="#request" id="use-apply" class="under">Подобрать для квартиры <svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </div>
+  <div class="finishing">
+    <div><span class="eyebrow">Форма и отделка</span><h2>Особые <em>детали</em></h2><p>Делаем стеклопакеты для круглых, арочных и трапециевидных окон. Изготовим раскладку по вашему чертежу.</p>
+      <button class="btn" data-decor>Подобрать раскладку <svg aria-hidden="true"><use href="#external"/></svg></button>
+    </div>
+    <div class="finish-list">
+      <details open><summary>Шпросы внутри стеклопакета</summary><p>Декоративная раскладка находится между стёклами, поэтому окно легко мыть. Планки шириной 8 мм бывают белыми, золотыми и серебристыми. Для 18 мм доступны белый, коричневый и антрацит, для 25 мм — белый.</p></details>
+      <details><summary>Цветное стекло и плёнки</summary><p>Работаем со стеклом, тонированным в массе, и архитектурными плёнками Ultra Vision. Для солнечных фасадов есть зеркальные варианты R Silver, Bronze, Blue и Gold. Для перегородок — матовые и декоративные плёнки.</p></details>
+      <details><summary>Защитные покрытия</summary><p>Прозрачная противоосколочная плёнка SF помогает удерживать фрагменты разбитого стекла. Для витрин и коммерческих помещений подбираем решения A1, A2 или A3 по требованиям проекта.</p></details>
     </div>
   </div>
 </section>
 <section class="works sheet" id="factory">
   <div class="view" data-scene="3"></div>
   <div class="copy">
-    <span class="eyebrow">О компании</span>
-    <h2>Гласс-Хаус<br> <em>Крым</em></h2>
-    <p>Мы работаем в Евпатории с 2014 года. На Виноградной, 15 обрабатываем листовое стекло и собираем стеклопакеты по размерам заказчика.</p>
-    <p>За эти годы нашими клиентами стали многие владельцы квартир, загородных домов и предприятий. Работаем и с частными заказами, и с партиями для оконных компаний.</p>
-    <p class="team-line">С 2018 года директор компании — Анатолий Викторович Прокопенко.</p>
-    <button class="under company-open" aria-haspopup="dialog">Руководство и реквизиты <svg><use href="#external"/></svg></button>
+    <div class="intro"><span class="eyebrow">О заводе</span><h2>Гласс-Хаус <em>Крым</em></h2></div>
+    <p>С 2011 года выпускаем стеклопакеты в Евпатории. Поставляем партии производителям окон по всему Крыму и принимаем индивидуальные заказы.</p>
+    <dl class="facts"><div><dt>до <strong>15 000</strong> м²</dt><dd>мощность завода в месяц</dd></div><div><dt>до <strong>1 000</strong></dt><dd>стеклопакетов за смену</dd></div></dl>
+    <p>Выпускаем стеклопакеты по ГОСТ 24866. Для вашего проекта предоставим декларацию соответствия.</p>
+    <button class="under company-open" aria-haspopup="dialog">Руководство и реквизиты <svg aria-hidden="true"><use href="#external"/></svg></button>
   </div>
   <div class="production">
-    <div class="work-photos"><img class="craft" loading="lazy" src="assets/gallery/cutting.webp" alt="Мастер ведёт стеклорез по листу стекла"><img class="piece" loading="lazy" src="assets/gallery/detail.webp" alt="Образец двухкамерного стеклопакета в разрезе"></div>
+    <div class="work-photos"><img class="craft" loading="lazy" src="assets/gallery/cutting.webp" alt="Разметка листового стекла"><img class="piece" loading="lazy" src="assets/gallery/detail.webp" alt="Стекло и дистанционные рамки в разрезе"></div>
     <div class="process">
-      <span class="eyebrow">Производство</span><h2>От листа стекла<br> до стеклопакета</h2>
+      <span class="eyebrow">Производство</span><h2>Линия <em lang="en">Peter Lisec</em></h2>
       <div class="steps">
-        <details open><summary>Раскрой и мойка</summary><p>По размерам из заказа нарезаем заготовки. Стекло моем и высушиваем, чтобы внутри камер после сборки не осталось пыли и разводов.</p></details>
-        <details><summary>Сборка камер</summary><p>Между листами устанавливаем дистанционные рамки. Внутри профиля находится влагопоглотитель. Он связывает влагу, оставшуюся в камере после сборки.</p></details>
-        <details><summary>Герметизация и проверка</summary><p>Бутил соединяет рамку со стеклом. Наружный слой герметика защищает шов по периметру. Готовый стеклопакет проверяем по размерам и осматриваем кромки.</p></details>
+        <details open><summary>Раскрой стекла</summary><p>Автоматический стол Lisec GFB 60/30 RE рассчитывает карту раскроя. Режем стекло толщиной от 3 до 12 мм, от деталей 200 × 200 мм до листов 3 210 × 2 250 мм. Точность резки — ±0,2 мм.</p></details>
+        <details><summary>Мойка и сушка</summary><p>Стекло проходит через три пары щёток. Воду очищаем обратным осмосом, чтобы после сушки на поверхности внутри камер не оставалось разводов.</p></details>
+        <details><summary>Гибка рамки</summary><p>Станок сгибает дистанционную рамку по размеру стекла. На углах профиля нет соединителей.</p></details>
+        <details><summary>Заполнение влагопоглотителем</summary><p>Линия рассчитывает количество адсорбента и засыпает его внутрь рамки. Он поглощает остаточную влагу в камере.</p></details>
+        <details><summary>Нанесение бутила</summary><p>На обе стороны рамки по всему контуру наносим бутил. После прессования он образует первый герметичный шов.</p></details>
+        <details><summary>Герметизация</summary><p>Установка TAL 60 PSN дозирует и смешивает компоненты герметика. Второй слой закрывает наружный край стеклопакета.</p></details>
       </div>
     </div>
   </div>
+  <aside id="partners"><div><span class="eyebrow">Партнёрам</span><h3>Оконным компаниям</h3></div><p>Пришлите спецификацию с формулами, размерами и количеством изделий. Подготовим расчёт и счёт. Привезём заказ своим транспортом на склад или прямо на объект.</p><a class="under" href="mailto:glass.crim@gmail.com?subject=Спецификация%20стеклопакетов">Отправить спецификацию <svg aria-hidden="true"><use href="#external"/></svg></a></aside>
 </section>
-<section class="order light sheet" id="request">
+<section class="order sheet" id="request">
   <div class="copy">
-    <span class="eyebrow">Заказ по размерам</span><h2>Получить расчёт</h2>
-    <p>Укажите размеры без оконной рамы. Если их пока нет, оцените размер по фото с листом А4.</p>
-    <button id="measure" class="under"><svg viewBox="0 0 24 24"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Измерить по фото</button>
+    <div class="intro"><span class="eyebrow">Индивидуальный заказ</span><h2>Запросить <em>расчёт</em></h2></div>
+    <p>Укажите размеры стеклопакета без оконной рамы. Если размеров нет, сделайте снимок с листом А4.</p>
+    <button id="measure" class="under"><svg viewBox="0 0 24 24"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Оценить размер по фото</button>
     <p id="measured" role="status" hidden></p>
     <form id="request-form">
       <label class="full">Для какого объекта<select id="purpose"><option>Квартира</option><option>Частный дом</option><option>Бизнес</option><option>Другой объект</option></select></label>
-      <label class="full">Тип стеклопакета<select id="type"><option>Энергосберегающий</option><option>Мультифункциональный</option><option>Ударостойкий</option><option>Нужна консультация</option><option>Подбор шумоизоляции</option></select></label>
+      <label class="full">Тип стеклопакета<select id="type"><option>Энергосберегающий</option><option>Мультифункциональный</option><option>Ударостойкий</option><option>Нужна консультация</option><option>Подбор шумоизоляции</option><option>Солнцезащитный</option><option>Тонированный</option><option>Фигурный</option><option>Со шпросами</option><option>С плёнкой Ultra Vision</option></select></label>
       <label>Ширина, мм<input id="width" type="number" step="1" inputmode="numeric" min="1" max="99999" value="1200" required></label>
       <label>Высота, мм<input id="height" type="number" step="1" inputmode="numeric" min="1" max="99999" value="1400" required></label>
-      <label>Камеры<select id="chambers"><option value="1">Одна</option><option value="2" selected>Две</option></select></label>
+      <label>Камеры<select id="chambers"><option value="1" selected>Одна</option><option value="2">Две</option></select></label>
       <label>Количество, шт.<input id="quantity" type="number" step="1" min="1" max="99999" inputmode="numeric" value="1" required></label>
-      <button type="submit" class="btn dark full">Подготовить запрос<svg><use href="#external"/></svg></button>
+      <div class="request-options full"><button type="button" class="under" data-decor>Добавить раскладку <svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" id="remove-decor" hidden aria-label="Убрать раскладку"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+      <button type="submit" class="btn dark full">Подготовить заявку<svg><use href="#external"/></svg></button>
     </form>
   </div>
   <div class="view" data-scene="4"><div class="area"><span>Общая площадь</span><output id="area" for="width height quantity">1,68 м²</output></div></div>
   <div class="faq" id="faq">
-    <div><span class="eyebrow">Перед заказом</span><h2>Частые вопросы</h2></div>
+    <div><span class="eyebrow">Перед заказом</span><h2>Частые <em>вопросы</em></h2></div>
     <div class="answers">
-      <details><summary>Можно заменить только стеклопакет?</summary><p>Да, если рама и створка исправны, а новый пакет подходит по толщине и весу. Фотография окна и маркировки на рамке поможет уточнить, что стоит сейчас.</p></details>
-      <details><summary>Что нужно для точного расчёта?</summary><p>Ширина, высота, общая толщина, количество и тип стекла. Если есть чертёж или ведомость окон, приложите их к письму. Укажите город, чтобы обсудить получение заказа.</p></details>
-      <details><summary>Достаточно ли фотографии для заказа?</summary><p>По фото можно оценить площадь и запросить предварительную стоимость. Часть стекла скрыта в раме, поэтому перед изготовлением специалисту нужно проверить габариты и толщину.</p></details>
-      <details><summary>Какие стёкла выбрать для южной стороны?</summary><p>Для комнат, где летом жарко, рассмотрите мультифункциональное стекло. При подборе важны площадь окна, наличие навеса и то, сколько естественного света вы хотите сохранить.</p></details>
-      <details><summary>Как узнать цену и срок изготовления?</summary><p>Соберите запрос в форме и отправьте его из почтового приложения. Стоимость и срок зависят от состава стеклопакета, размеров и объёма партии. Можно также <a href="tel:+79884647139">позвонить нам</a>.</p></details>
+      <details><summary>Как оформить заказ?</summary><p>Обсудим задачу и рассчитаем стоимость. Если нужен замер, согласуем выезд специалиста. После подтверждения размеров изготовим заказ и договоримся о доставке и монтаже.</p></details>
+      <details><summary>Можно ли заменить только стеклопакет?</summary><p>Если рама и створка исправны, часто достаточно заменить сам стеклопакет. Перед заказом проверим толщину пакета и состояние профиля.</p></details>
+      <details><summary>Как измерить стекло по фотографии?</summary><p>Поместите рядом со стеклом лист А4 в той же плоскости. Снимите его вместе со всеми углами стекла. Фотография поможет получить предварительную оценку. Перед производством потребуется точный замер.</p></details>
+      <details><summary>Режете ли вы стекло отдельно?</summary><p>Да, в том числе по фигурному чертежу для мебели, витрин и перегородок. Работаем с листовым стеклом М1, триплексом, декоративным стеклом и стеклом с покрытием.</p></details>
+      <details><summary>Есть ли доставка и монтаж?</summary><p>Доставляем стеклопакеты своим транспортом на склад или на объект. При необходимости организуем монтаж. Укажите адрес и этаж в заявке, чтобы мы учли условия подъёма.</p></details>
     </div>
   </div>
 </section>
 <section class="contacts" id="contact">
   <div class="contact-body">
     <div class="copy">
-      <span class="eyebrow">Контакты</span><h2>Станьте нашим <br><em>клиентом</em></h2><p class="invite">Расскажите, где будут стоять окна и что для вас важнее — тишина, тепло или защита от солнца. Подберём состав стеклопакета вместе.</p>
-      <a class="line" href="tel:+79884647139">+7 988 464-71-39</a>
-      <a class="line mail" href="mailto:glashouse2014@gmail.com">glashouse2014@gmail.com</a>
+      <span class="eyebrow">Контакты</span><h2>Обсудим<br><em>ваш проект</em></h2>
+      <p class="invite">Позвоните нам или пришлите чертёж с размерами. Поможем выбрать стекло и рассчитаем стоимость.</p>
+      <a class="line" href="tel:+79788200406">+7 978 820-04-06</a>
+      <a class="line mail" href="mailto:glass.crim@gmail.com">glass.crim@gmail.com</a>
       <p>Республика Крым, Евпатория<br>ул. Виноградная, 15</p>
-      <a class="under" href="https://yandex.ru/maps/?text=Евпатория%2C%20Виноградная%20улица%2C%2015" target="_blank" rel="noopener">Открыть на карте<svg><use href="#external"/></svg></a>
+      <a class="under" href="https://yandex.ru/maps/?text=Евпатория%2C%20Виноградная%2C%2015" target="_blank" rel="noopener">Открыть на карте <svg aria-hidden="true"><use href="#external"/></svg></a>
     </div>
     <div class="view" data-scene="5"></div>
   </div>
@@ -190,16 +219,16 @@ if(location.protocol==='file:')document.write('<script src="assets/js/photos.js"
     <a class="wordmark" href="#home" aria-label="На главную"><img width="200" height="207" src="assets/arc-web.png" alt=""><span lang="en">Glass House<small>Crimea</small></span></a>
     <div class="legal">ООО «Гласс-Хаус Крым»<br>ИНН 9110000049 <span>ОГРН 1149102000684</span></div>
     <button class="company-open footer-company" aria-haspopup="dialog">Реквизиты</button>
-    <a class="demo-link" href="demo.html?mobile&v=arc3">Мобильная версия <svg><use href="#external"/></svg></a>
+    <a class="demo-link" href="demo.html?mobile&v=sealed">Мобильная версия <svg><use href="#external"/></svg></a>
     <a class="ring up" aria-label="Вернуться наверх" href="#home"><svg><use href="#arrow"/></svg></a>
   </footer>
 </section>
 </main>
 <dialog id="company" aria-labelledby="team-title">
   <button class="ring close" aria-label="Закрыть сведения"><svg><use href="#x"/></svg></button>
-  <span class="eyebrow">О компании</span>
+  <span class="eyebrow">Реквизиты</span>
   <h3 id="team-title">Гласс-Хаус Крым</h3>
-  <p>С 8 февраля 2018 года компанией руководит Анатолий Викторович Прокопенко. В 2025 году у нас работали в среднем 30 человек.</p>
+  <p>Директор с 2018 года — Анатолий Викторович Прокопенко.</p>
   <dl>
     <dt>Участники общества</dt><dd>Анатолий Викторович Прокопенко · 50%<br>Анна Геннадиевна Данилова · 50%</dd>
     <dt>Юридическое лицо</dt><dd>ООО «Гласс-Хаус Крым»</dd>
@@ -213,18 +242,19 @@ if(location.protocol==='file:')document.write('<script src="assets/js/photos.js"
 <dialog id="draft" aria-labelledby="dialogTitle">
   <button class="ring close" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
   <h3 id="dialogTitle">Запрос на расчёт</h3>
-  <p>Проверьте текст и добавьте детали заказа. Отправьте письмо в почтовом приложении.</p>
+  <p>Проверьте размеры и добавьте пожелания. Отправку письма нужно подтвердить в почтовом приложении.</p>
   <textarea id="message" rows="8" aria-label="Текст запроса"></textarea>
-  <span class="recipient">Кому — glashouse2014@gmail.com</span>
+  <span class="recipient">Кому — glass.crim@gmail.com</span>
   <a id="email" class="btn dark">Открыть почту<svg><use href="#external"/></svg></a>
   <button id="copy" aria-live="polite">Скопировать текст</button>
 </dialog>
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/ScrollTrigger.min.js"></script>
 <script src="assets/js/three.js"></script>
-<script src="assets/js/unit.js"></script>
-<script src="glass.js?v=arc3"></script>
-<script src="measure.js?v=arc3"></script>
-<script src="lab.js?v=arc3"></script>
-<script src="site.js?v=arc3"></script>
+<script src="assets/js/unit.js?v=sealed"></script>
+<script src="glass.js?v=sealed"></script>
+<script src="measure.js?v=sealed"></script>
+<script src="lab.js?v=sealed"></script>
+<script src="decor.js?v=sealed"></script>
+<script src="site.js?v=sealed"></script>
 </body></html>

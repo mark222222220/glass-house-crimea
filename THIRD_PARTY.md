@@ -43,3 +43,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+## Новая редакция
+
+- [Prata](assets/fonts/Prata-OFL.txt) распространяется по SIL Open Font License 1.1. Исходный файл взят из [репозитория Google Fonts](https://github.com/google/fonts/tree/main/ofl/prata).
+- Фоновые сцены на побережье созданы для сайта. Это архитектурные визуализации. Коммерческие сведения предоставлены компанией в презентации «Гласс-Хаус Крым», версия 6.

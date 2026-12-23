@@ -10,7 +10,7 @@ out('assets/js/three.js','window.THREE=(()=>{'+lib.slice(0,lib.lastIndexOf('expo
 }
 out('assets/js/unit.js','window.UNIT='+read('source/geometry.json')+';');
 let photo=p=>'data:image/jpeg;base64,'+fs.readFileSync('assets/photos/'+p+'.jpg').toString('base64')
-out('assets/js/photos.js','window.coastImages={wide:"'+photo('aya')+'",tall:"'+photo('cape')+'"};');
+out('assets/js/photos.js','window.coastImages={wide:"'+photo('horizon')+'",tall:"'+photo('bay')+'",cape:"'+photo('cape')+'"};');
 out('assets/js/sound.js','window.roadMP3="'+fs.readFileSync('assets/sound/road.mp3').toString('base64')+'";');
 for(const name of ['home','office']){
  const data=fs.readFileSync('assets/gallery/'+name+'.webp').toString('base64')

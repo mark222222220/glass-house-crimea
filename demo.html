@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Гласс-Хаус Крым — просмотр сайта</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="assets/mark.svg?v=arc3">
+<link rel="icon" href="assets/mark.svg?v=sealed">
 <style>
 @font-face{font-family:Onest;src:url(assets/fonts/onest-latin.woff2) format('woff2');font-weight:100 900}
 *{box-sizing:border-box}
@@ -22,10 +22,10 @@ iframe{position:absolute;display:block;border:0;border-radius:14px;box-shadow:0 
 <button id="desktop" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-5 0h10"/></svg>Desktop 1512×945</button>
 <button id="mobile" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="1" width="12" height="22" rx="2"/><path d="M10 19h4"/></svg>Mobile 393×852</button>
 </nav>
-<main><iframe title="Гласс-Хаус Крым" src="index.html?preview&v=arc3" allow="clipboard-write"></iframe></main>
+<main><iframe title="Гласс-Хаус Крым" src="index.html?preview&v=sealed" allow="clipboard-write"></iframe></main>
 <script>
 const frame=document.querySelector('iframe'),stage=document.querySelector('main'),buttons=[...document.querySelectorAll('button')]
-if(matchMedia('(pointer:coarse) and (max-width:900px)').matches)location.replace('index.html?preview&v=arc3')
+if(matchMedia('(pointer:coarse) and (max-width:900px)').matches)location.replace('index.html?preview&v=sealed')
 let phone=location.search.includes('mobile')
 function fit(){
  let [w,h]=phone?[393,852]:[1512,945]
@@ -36,7 +36,7 @@ function fit(){
 }
 buttons.forEach((b,i)=>b.onclick=()=>{
  phone=!!i;fit()
- try{frame.contentWindow.scrollTo({top:0,behavior:'instant'})}catch{frame.src='index.html?preview&v=arc3&'+i}
+ try{frame.contentWindow.scrollTo({top:0,behavior:'instant'})}catch{frame.src='index.html?preview&v=sealed&'+i}
 })
 addEventListener('resize',fit);fit()
 </script>
