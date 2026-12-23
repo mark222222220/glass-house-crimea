@@ -55,63 +55,80 @@ function makeGlass(){
   vec3 color;
   float opacity=1.;
   if(part>.5){
-   float power=clamp(.44+.35*R.y+.28*sin(s*13.)+.28*sky,.18,.98);
-   vec3 metal=vec3(.84,.9,.95)*power+vec3(.048,.06,.085)+line*.36;
-   float stripe=step(.02,abs(vLocal.z))*step(.045,abs(vLocal.z));
-   float holes=step(.54,fract((vLocal.x+vLocal.y)*54.))*band(abs(vLocal.z),.012,.006);
-   metal*=1.-.63*holes-.17*stripe;
-   metal+=.25*band(abs(vLocal.z),.035,.004);
-   metal=mix(metal,vec3(.87,.9,.93)*(.89+.1*cos(16.*s)),step(.99,abs(vLocal.z)*20.));
-   color=part>1.5 ? vec3(.012,.026,.037)+.07*power+.09*line : metal;
-   color=mix(color,vec3(.04,.64,.85)+metal*.39,illum*.9);
+   float fineZ=abs(vLocal.z);
+   float shininess=.5+.5*cos(s*10.+R.z*3.);
+   float roll=clamp(.24+.64*sky+.39*shininess+.22*line,.12,1.1);
+   float brushing=fract(sin(dot(floor(f*vec2(260.,580.)),vec2(53.11,14.4)))*23731.);
+   vec3 metal=vec3(.87,.914,.936)*roll+.05*brushing;
+   // Recesses in the perforated strip on the inside of the folded spacer.
+   float track=vLocal.x+vLocal.y;
+   float x=fract(track*46.);
+   float cells=1.-smoothstep(.2,.48,abs(x-.5));
+   float holes=cells*band(fineZ,.011,.008)*(1.-smoothstep(.002,.012,fwidth(vLocal.z)));
+   metal*=1.-.84*holes-.27*band(fineZ,.028,.004);
+   metal+=.19*band(fineZ,.039,.006);
+   metal*=.73+.27*smoothstep(.002,.047,fineZ);
+   float seam=band(fineZ,.048,.005)+.55*band(fineZ,.035,.0031);
+   float brush=.025*brushing+.016*sin(fineZ*1660.);
+   vec3 rubber=vec3(.028,.046,.054)+.081*roll+brush+.04*line+.09*seam;
+   rubber+=vec3(.30,.34,.36)*pow(1.-facing,3.);
+   metal+=.05*brushing+band(fineZ,.036,.004)*.20;
+   metal*=.83+.28*sky;
+   color=part>1.5 ? rubber : metal;
+   color=mix(color,vec3(.05,.70,.54)+metal*.33,illum*.84);
   } else {
-   float edge=1.-smoothstep(.012,.01695,abs(vLocal.z));
+   float edge=1.-smoothstep(.0141,.01697,abs(vLocal.z));
    vec2 rim=min(f,1.-f);
    float d=min(rim.x*1.72,rim.y*2.18);
    float pixel=max(.00001,fwidth(d));
-   float border=1.-smoothstep(.002,.003+pixel*1.16,d);
-   float inside=band(d,.009,pixel*.85+.0012);
-   float fres=pow(1.-facing,3.);
-   float y=f.y+f.x*.48+shine+.12*index;
-   float x=f.x-.15*f.y-.5*shine;
-   // Mildly blue angle-dependent reflection and the back face of a solid plate.
-   float aa=clamp(pixel,.0002,.03);
-   
-   vec2 shift=vec2(-n.x*.033,n.y*.06)+(index-1.)*vec2(.014,.028);
-   vec2 skyUV=clamp((uv+vec2(0.,offsetY)+shift-.5)*crop+.5,.001,.999);
-   vec3 landscape=texture2D(environment,skyUV).rgb;
-   vec2 refUV=clamp((vec2(.47-.6*f.x,.36+f.y*.5)+R.xy*.19-.5)*crop+.5,.002,.998);
-   vec3 reflected=texture2D(environment,refUV).rgb;
-   float soft=band(y,1.3,.46)+.45*band(y,.41,.13);
-   float sweep=band(y,1.24,.037)+.35*band(y,1.19,.01);
-   float silver=band(x,.18,.13)+.6*band(x,.67,.015);
-   float fresnel=.041+.959*pow(1.-facing,5.);
-   float horiz=smoothstep(.22,.96,f.y+.13*f.x);
-   float pattern=clamp(.53+.45*sin(R.y*8.-.1)+.14*cos(3.*s),0.,1.);
-   vec3 studio=mix(vec3(.29,.50,.55),vec3(.87,.975,.99),horiz);
-   studio=mix(studio,vec3(.02,.13,.17)+.18*env+.19*soft,dark);
-   vec3 base=mix(studio,landscape,sea);
-   vec3 coating=mix(vec3(.72,.955,.977),vec3(.38,.75,.93),tint);
-   base*=coating;
-   // Index-dependent absorption makes overlapping edges and coatings readable.
-   base*=1.-.17*index*(1.-horiz*.55);
-   color=mix(base,reflected*vec3(.73,.97,1.08),.09+.21*fresnel+.13*mode);
-   color=mix(color,env,.04+.3*fresnel);
-   color+=vec3(.84,.97,1.)*(.105*soft+.023*sweep+.085*silver+.09*line);
-   color+=vec3(.5,.8,1.)*illum*.075;
-   color+=vec3(.35,.38,.39)*smoothstep(.87,1.,f.y)*(.63+f.x*.3);
-   color*=1.-.18*band(y,.63+shine,.24);
-   color=mix(color,vec3(.015,.085,.12),.20*smoothstep(.91,1.,f.x));
-   opacity=clamp(.43+.28*fres+.035*index+.13*dark+.095*sea,0.,.98);
-   if(mode>.1){
-    float windowLight=smoothstep(.39,.42,R.y+.63*f.y-.15*f.x+shine*.7)-smoothstep(.61,.67,R.y+.63*f.y-.15*f.x+shine*.7);
-    vec3 shineColor=mix(vec3(.13,.25,.32),vec3(.65,.82,.86),pattern)+.15*windowLight;
-    shineColor=mix(shineColor,reflected*.72,.32);
-    color=mix(color,shineColor,mode*.34);
-    color+=vec3(.78,.93,1.)*(.11*windowLight+.15*soft+.06*sweep);
-    opacity-=.14*mode;
+   float border=1.-smoothstep(.0012,.0016+pixel*1.2,d);
+   float aa=clamp(pixel,.0002,.028);
+   // Schlick reflectance with two air/glass interfaces; the offset of a
+   // parallel-sided slab comes from the internal refracted ray at n=1.52.
+   float fresnel=.0426+.9574*pow(1.-facing,5.);
+   vec3 refracted=refract(-V,n,1./1.52);
+   float insideCos=max(.15,abs(dot(refracted,n)));
+   vec2 delta=(refracted.xy/insideCos+V.xy/max(.14,facing))*.019;
+   vec2 uv0=uv+vec2(0.,offsetY);
+   vec2 skyUV=clamp((uv0+delta*(3.-index)-.5)*crop+.5,.001,.999);
+   vec3 sampleLight=texture2D(environment,skyUV).rgb;
+   vec2 refUV=vec2(.5-.41*R.x-.31*(f.x-.5),.49+.54*R.y+.33*(f.y-.5));
+   vec3 reflected=texture2D(environment,clamp((refUV-.5)*crop+.5,.001,.999)).rgb;
+   float y=f.y-.46*f.x+.73*shine+.65*R.y+.08*index;
+   float x=f.x-.22*f.y+.8*shine+.44*R.x;
+   float bright=band(y,.41,.26)+.69*band(x,.51,.28);
+   float sweep=band(y,.315,.019)+.44*band(y,.345,.004);
+   float silver=band(x,.1,.036)+.7*band(x,.15,.008);
+   float broad=smoothstep(.285,.302,y)-smoothstep(.304,.83,y);
+   float horizon=smoothstep(.13,.96,f.y+.08*f.x);
+   float warm=smoothstep(-.19,.25,R.y+.08*sin(s*4.8));
+   float water=band(y,-.123,.13);
+   vec3 studio=mix(vec3(.35,.52,.52),vec3(.97,.982,.91),horizon);
+   studio=mix(studio,vec3(.015,.09,.13)+env*.23,dark);
+   vec3 base=mix(studio,sampleLight,sea);
+   vec3 coating=mix(vec3(.82,.987,.97),vec3(.42,.82,.98),tint);
+   base*=pow(coating,vec3((.8+.18*index)/insideCos));
+   vec3 reflectLight=reflected*vec3(.9,1.11,1.16);
+   vec3 studioLight=mix(vec3(.074,.21,.23),vec3(.63,.82,.91),warm);
+   studioLight+=.32*bright+.17*water+.12*env;
+   reflectLight=mix(studioLight,reflectLight,.43+.47*sea);
+   color=mix(base,reflectLight,.17+.56*fresnel+.13*mode);
+   float film=(.55+.45*step(1.5,index));
+   color+=vec3(.99,.995,1.)*film*(.09*bright+.17*broad+.088*sweep+.16*silver+.05*line);
+   color+=vec3(.68,.92,1.)*illum*.10;
+   color+=vec3(.25,.33,.32)*smoothstep(.92,1.,f.y)*warm;
+   color*=1.-.19*band(x,-.2,.25)-.13*band(y,-.29,.21);
+   float absorption=1.-smoothstep(.008,.048,d);
+   color=mix(color,color*vec3(.47,.84,.83),absorption*.67);
+   opacity=clamp(.36+.51*fresnel+.06*index+.07*dark+.06*sea+.13*broad,.19,.96);
+   if(mode>.1&&sea<.985){
+    float windowLight=smoothstep(.3,.315,y)-smoothstep(.58,.93,y);
+    vec3 shineColor=mix(vec3(.075,.19,.25),vec3(.65,.82,.86),warm)+.14*windowLight;
+    shineColor=mix(shineColor,reflected*vec3(.9,1.06,1.16),.45);
+    color=mix(color,shineColor,mode*.36*(1.-sea));
+    color+=vec3(.87,.95,1.)*(.105*windowLight+.085*silver)*(1.-sea);
+    opacity-=.14*mode*(1.-sea);
    }
-   
    float e=(vLocal.z/.034+.5);
    float raw=sin(e*7.9+R.y*4.+R.z*2.+index+.3*sin(f.y*8.));
    float edgeR=clamp(.43+.46*raw+.11*sin(26.*e-12.*s),0.,1.);
@@ -120,7 +137,7 @@ function makeGlass(){
    wall*=.75+.32*abs(n.y);
    // Front and rear bevels. A thin internal reflection close to the rim follows
    // the viewing angle. The polished edge catches the studio strip light.
-   float thick=.011+.017*(1.-facing)+.004*sea;
+   float thick=.006+.015*(1.-facing)+.002*sea;
    float bevel=(1.-smoothstep(thick-aa,thick+aa,d))*(1.-edge);
    float edgeLight=clamp(.45+.5*sin(s*7.+f.y*5.)+.3*R.y,0.,1.);
    vec3 fold=mix(vec3(.01,.105,.122),vec3(.5,.93,.92),edgeLight);
@@ -160,6 +177,7 @@ function makeGlass(){
   mesh.visible=a>.003
   mesh.position.z=z
   mesh.material.uniforms.alpha.value=a
+  mesh.material.depthWrite=mesh.material.uniforms.part.value>0&&a>.8
   mesh.material.uniforms.illum.value=lit
  }
  function draw(p){
@@ -174,16 +192,16 @@ function makeGlass(){
   const half=p.gap*(.5+.5*p.two)
   panes.forEach((m,i)=>{
    let a=i===1?p.two:1
-   m.scale.z=1+.56*p.sea+.28*p.dark;show(m,(i-1)*half,a*p.visible,p.part===0?p.detail:0)
+   m.scale.z=1+.14*p.sea+.10*p.dark;show(m,(i-1)*half,a*p.visible,p.part===0?p.detail:0)
    m.renderOrder=(back?i:2-i)*5
   })
   frames.forEach(([rail,seal,left,right],i)=>{
     let a=(i===1?p.two:1)*p.frame*p.visible,z=i?p.gap/2:-p.gap/2*(p.two)
     show(rail,z,a,p.part===1?p.detail:0)
-    show(seal,z,a,p.part===2?p.detail:0)
-    rail.scale.z=.94
-    show(left,z-.05,a,p.part===2?p.detail:0)
-    show(right,z+.05,a,p.part===2?p.detail:0)
+    show(seal,z,a*(1-(p.part===1?p.detail*.86:0)),p.part===2?p.detail:0)
+    rail.scale.z=1
+    show(left,z-.05,a*(1-(p.part===1?p.detail*.92:0)),p.part===2?p.detail:0)
+    show(right,z+.05,a*(1-(p.part===1?p.detail*.92:0)),p.part===2?p.detail:0)
     rail.renderOrder=(back?i:1-i)*5+2
     seal.renderOrder=rail.renderOrder+1
     left.renderOrder=rail.renderOrder+(back?-1:2)
@@ -197,6 +215,10 @@ function makeGlass(){
   glob.offsetY.value=p.shift;glob.sea.value=p.sea;glob.dark.value=p.dark;glob.shine.value=p.shine;glob.mode.value=p.frame;glob.tint.value=p.tint
   if(renderer)renderer.render(scene,camera)
   else fallback(p)
+  if(p.sea>.5){
+   const pin=new T.Vector3(.70,-.31,half).applyMatrix4(rig.matrixWorld).project(camera)
+   return {x:(pin.x+1)*width/2,y:(1-pin.y)*height/2}
+  }
  }
  // Same projected construction for browsers where hardware acceleration is disabled.
  let svg

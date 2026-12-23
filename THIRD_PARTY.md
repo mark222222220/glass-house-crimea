@@ -5,6 +5,19 @@
 - [Ambient sound street traffic Berlin](https://commons.wikimedia.org/wiki/File:Ambient_sound_street_traffic_Berlin_2026-05-17.oga), SchlurcherBot / Panjamo, 2026. Оригинал и версия в проекте доступны по [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Запись преобразована в MP3, при воспроизведении зацикливается с регулировкой громкости.
 - Показатели стеклопакетов приведены по таблице STiS Comfort «Мультифункциональные стеклопакеты», стр. 2.
 
+- [Cormorant Garamond](assets/fonts/Cormorant-OFL.txt) распространяется по SIL Open Font License 1.1.
+
+## Фотографии остекления
+
+Фотографии иллюстрируют варианты применения стеклопакетов. Снимки переведены в WebP с сохранением пропорций.
+
+- `interior.webp` — [Гостиная с видом на море](https://www.pexels.com/photo/modern-seaside-living-room-with-ocean-view-31817162/), Ahmet ÇÖTÜR, [лицензия Pexels](https://www.pexels.com/license/).
+- `home.webp` — [Панорамное остекление дома с террасой](https://unsplash.com/photos/modern-house-with-pool-and-patio-b_79nOqf95I), Florian Schmidinger, [лицензия Unsplash](https://unsplash.com/license).
+- `office.webp` — [Стеклянные фасады офисных зданий](https://unsplash.com/photos/office-buildings-with-dark-glass-facades-pOPGRBWVJYU), Emilien Fourgnier, [лицензия Unsplash](https://unsplash.com/license).
+- `detail.webp` — [Образец оконного профиля с тремя стёклами](https://www.pexels.com/photo/person-holding-black-aluminum-frame-9729601/), Francesca Cinel, [лицензия Pexels](https://www.pexels.com/license/).
+
+- `cutting.webp` — [Раскрой стекла](https://www.pexels.com/photo/a-person-holding-a-glass-cutter-7219183/), cottonbro studio, [лицензия Pexels](https://www.pexels.com/license/).
+
 ## Three.js r160
 
 The browser bundle exposes a subset of the Three.js module as a global variable.
