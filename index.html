@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15395c">
+<meta name="robots" content="noindex,nofollow">
+<title>Гласс-Хаус Крым — производство стеклопакетов в Евпатории</title>
+<meta name="description" content="Одно- и двухкамерные стеклопакеты в Евпатории. Выберите тип стекла, укажите размеры и подготовьте запрос на расчёт в ООО «Гласс-Хаус Крым».">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+// Only file:// needs inline media for WebGL and Web Audio. Over HTTPS the
+// browser downloads a single picture and waits for a tap to load the audio.
+window.coastImages={wide:'assets/photos/aya.jpg',tall:'assets/photos/cape.jpg'}
+if(location.protocol==='file:')document.write('<script src="assets/js/photos.js"><\/script><script src="assets/js/sound.js"><\/script>')
+</script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="measure.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="brand" viewBox="0 0 52 50"><g fill="currentColor" stroke="none"><path d="M1 11 22 1v7L8 15v28l-7 3z"/><path d="M13 16 34 6v7l-14 7v25l-7 3z"/><path d="M25 21 46 11v28L25 49z"/></g></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="call" viewBox="0 0 24 24"><path d="m8.1 3.2 2 4.1c.3.8 0 1.3-.5 1.9l-1.5 1.5a15 15 0 0 0 5.2 5.2l1.5-1.5c.6-.6 1.2-.8 1.9-.5l4.1 2c.7.3.9.9.8 1.7-.2 2.7-2 4.3-4.9 3.8C9.4 20.2 3.8 14.6 2.6 7.3 2.1 4.4 3.7 2.6 6.4 2.4c.8-.1 1.4.2 1.7.8Z"/></symbol>
+<symbol id="rotation" viewBox="0 0 32 22"><path d="M18 18C7 18 2 15 2 11s6-7 14-7 14 3 14 7c0 2-1.5 3.8-4 5m-11-2 4 4-4 3"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+</svg>
+<div class="landscape" aria-hidden="true"><img id="coast" alt="" fetchpriority="high"><div class="filter"></div></div>
+<script>document.getElementById('coast').src=window.coastImages[matchMedia('(max-aspect-ratio: 4/5)').matches?'tall':'wide']</script>
+<div id="glass" aria-hidden="true"><canvas id="model"></canvas></div>
+<main>
+<section class="hero" id="home">
+  <header class="mast">
+    <a class="wordmark" href="#home" aria-label="Гласс-Хаус Крым — главная"><svg><use href="#brand"/></svg><span>Гласс-Хаус<small>Крым</small></span></a>
+    <nav id="nav" aria-label="Основное меню">
+      <a href="#unit">Конструкция</a><a href="#types">Продукция</a><a href="#factory">О компании</a><a href="#contact">Контакты</a>
+      <a class="mob" href="#request">Получить расчёт</a>
+    </nav>
+    <a class="phone" href="tel:+79884647139" aria-label="Позвонить +7 988 464-71-39"><svg><use href="#call"/></svg><span>+7 988 464-71-39</span></a>
+    <button class="menu mob" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+  </header>
+  <div class="hero-body">
+    <div class="hero-text">
+      <h1>Стеклопакеты<br>из Крыма</h1>
+      <p>Производим стеклопакеты и&nbsp;обрабатываем листовое стекло в&nbsp;Евпатории с&nbsp;2014&nbsp;года.</p>
+      <div class="actions"><a class="btn" href="#request">Получить расчёт<svg><use href="#external"/></svg></a>
+      <button class="listen" data-lab><svg viewBox="0 0 24 24"><path d="M2 10v4m4-7v10m4-14v18m4-15v12m4-10v8m4-6v4"/></svg>Шум и тепло</button></div>
+    </div>
+    <div class="view" data-scene="0"></div>
+  </div>
+  <div class="hero-foot">
+    <a class="down" href="#unit" aria-label="Перейти к конструкции"><i class="ring"><svg><use href="#arrow"/></svg></i><span>Листайте вниз</span></a>
+    <div class="sample">
+      <button class="sample-link" aria-label="Подробнее о выбранном стеклопакете"><span id="current" aria-live="polite">Энергосберегающий</span></button>
+      <button class="ring prev" aria-label="Предыдущий тип стеклопакета"><svg><use href="#arrow"/></svg></button>
+      <button class="ring next" aria-label="Следующий тип стеклопакета"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+</section>
+<section class="structure light sheet" id="unit">
+  <div class="view" data-scene="1"><button class="turn"><svg><use href="#rotation"/></svg>Повернуть модель</button></div>
+  <div class="copy">
+    <h2>Как устроен <br>стеклопакет</h2>
+    <div class="switch" aria-label="Число камер" role="group">
+      <button data-chambers="1" aria-pressed="false">Одна камера</button><button data-chambers="2" aria-pressed="true">Две камеры</button>
+    </div>
+    <p id="unit-text" aria-live="polite">Три стекла образуют две герметичные камеры. Дополнительная камера помогает удерживать тепло.</p>
+    <div class="parts"><button data-part="0" aria-pressed="true">Стекло</button><button data-part="1" aria-pressed="false">Рамка</button><button data-part="2" aria-pressed="false">Герметик</button></div>
+    <p id="description">От толщины и покрытия стекла зависит, сколько света и тепла пропускает окно.</p>
+    <button class="under" data-lab>Сравнить шум и теплопотери<svg><use href="#external"/></svg></button>
+  </div>
+</section>
+<section class="products light sheet" id="types">
+  <div class="copy">
+    <h2>Виды <br>стеклопакетов</h2>
+    <div class="choices">
+      <div><button aria-expanded="true" aria-controls="energy">Энергосберегающие<i></i></button><p id="energy">Покрытие отражает часть тепла обратно в&nbsp;комнату. Подходит для отапливаемых помещений.</p></div>
+      <div><button aria-expanded="false" aria-controls="multi">Мультифункциональные<i></i></button><p id="multi" hidden>Помогают сохранить тепло зимой и&nbsp;ограничить нагрев от&nbsp;солнца летом. Подходят для окон на солнечной стороне.</p></div>
+      <div><button aria-expanded="false" aria-controls="safe">Ударостойкие<i></i></button><p id="safe" hidden>Защитная плёнка удерживает осколки при повреждении стекла. Подходит для витрин и окон первых этажей.</p></div>
+    </div>
+    <a href="#request" class="under">Запросить стоимость<svg><use href="#external"/></svg></a>
+  </div>
+  <div class="view" data-scene="2"></div>
+</section>
+<section class="works sheet" id="factory">
+  <div class="view" data-scene="3"></div>
+  <div class="copy">
+    <h2>Производство <br>в Евпатории</h2>
+    <p>«Гласс-Хаус Крым» работает с&nbsp;2014&nbsp;года. В&nbsp;Евпатории мы обрабатываем листовое стекло и&nbsp;изготавливаем одно- и&nbsp;двухкамерные стеклопакеты.</p>
+    <div class="steps">
+      <details open><summary>Раскрой стекла</summary><p>Листы нарезают по размерам заказа. Перед сборкой стекло очищают и сушат.</p></details>
+      <details><summary>Сборка</summary><p>Между стёклами устанавливают дистанционные рамки. Их ширина определяет расстояние между листами.</p></details>
+      <details><summary>Герметизация</summary><p>Контур заполняют герметиком, чтобы в камеры не попадала влага.</p></details>
+    </div>
+  </div>
+</section>
+<section class="order light sheet" id="request">
+  <div class="copy">
+    <h2>Получить расчёт</h2>
+    <p>Укажите размеры стеклопакета без оконной рамы. Мы подготовим текст запроса для отправки по&nbsp;почте.</p>
+    <button id="measure" class="under"><svg viewBox="0 0 24 24"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Измерить по фото</button>
+    <p id="measured" role="status" hidden></p>
+    <form id="request-form">
+      <label class="full">Тип стеклопакета<select id="type"><option>Энергосберегающий</option><option>Мультифункциональный</option><option>Ударостойкий</option><option>Нужна консультация</option></select></label>
+      <label>Ширина, мм<input id="width" type="number" step="1" inputmode="numeric" min="1" max="99999" value="1200" required></label>
+      <label>Высота, мм<input id="height" type="number" step="1" inputmode="numeric" min="1" max="99999" value="1400" required></label>
+      <label>Камеры<select id="chambers"><option value="1">Одна</option><option value="2" selected>Две</option></select></label>
+      <label>Количество, шт.<input id="quantity" type="number" step="1" min="1" max="99999" inputmode="numeric" value="1" required></label>
+      <button type="submit" class="btn dark full">Подготовить запрос<svg><use href="#external"/></svg></button>
+    </form>
+  </div>
+  <div class="view" data-scene="4"><div class="area"><span>Общая площадь</span><output id="area" for="width height quantity">1,68 м²</output></div></div>
+</section>
+<section class="contacts" id="contact">
+  <div class="contact-body">
+    <div class="copy">
+      <h2>Контакты</h2>
+      <a class="line" href="tel:+79884647139">+7 988 464-71-39</a>
+      <a class="line mail" href="mailto:glashouse2014@gmail.com">glashouse2014@gmail.com</a>
+      <p>Республика Крым, Евпатория<br>ул. Виноградная, 15</p>
+      <a class="under" href="https://yandex.ru/maps/?text=Евпатория%2C%20Виноградная%20улица%2C%2015" target="_blank" rel="noopener">Открыть на карте<svg><use href="#external"/></svg></a>
+    </div>
+    <div class="view" data-scene="5"></div>
+  </div>
+  <footer>
+    <a class="wordmark" href="#home" aria-label="На главную"><svg><use href="#brand"/></svg><span>Гласс-Хаус<small>Крым</small></span></a>
+    <div class="legal">ООО «Гласс-Хаус Крым» · Демо-версия<br>ИНН 9110000049 <span>ОГРН 1149102000684</span></div>
+    <a class="demo-link" href="demo.html?mobile">Мобильная версия <svg><use href="#external"/></svg></a>
+    <a class="ring up" aria-label="Вернуться наверх" href="#home"><svg><use href="#arrow"/></svg></a>
+  </footer>
+</section>
+</main>
+<dialog id="draft" aria-labelledby="dialogTitle">
+  <button class="ring close" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+  <h3 id="dialogTitle">Запрос на расчёт</h3>
+  <p>Проверьте текст и добавьте детали заказа. Отправьте письмо в почтовом приложении.</p>
+  <textarea id="message" rows="8" aria-label="Текст запроса"></textarea>
+  <span class="recipient">Кому — glashouse2014@gmail.com</span>
+  <a id="email" class="btn dark">Открыть почту<svg><use href="#external"/></svg></a>
+  <button id="copy" aria-live="polite">Скопировать текст</button>
+</dialog>
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script src="assets/js/three.js"></script>
+<script src="assets/js/unit.js"></script>
+<script src="glass.js"></script>
+<script src="measure.js"></script>
+<script src="lab.js"></script>
+<script src="site.js"></script>
+</body></html>

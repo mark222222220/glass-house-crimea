@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гласс-Хаус Крым — просмотр сайта</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/mark.svg">
+<style>
+@font-face{font-family:Onest;src:url(assets/fonts/onest-latin.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#e0e0e0;height:100dvh;color:#102537;font:500 13px Onest,Arial,sans-serif;overflow:hidden}
+nav{display:flex;align-items:center;position:absolute;z-index:2;top:14px;left:50%;transform:translateX(-50%);background:#f9f9f9;box-shadow:0 2px 6px #0001;border-radius:28px;padding:4px;gap:4px}
+button{border:none;background:none;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;font:inherit;color:inherit;padding:10px 19px;border-radius:25px;transition:background .22s}
+button[aria-pressed=true]{background:#102537;color:white}
+button:not([aria-pressed=true]):hover{background:#e8ecee}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.55}
+main{position:absolute;inset:60px 0;display:grid;place-items:center}
+iframe{position:absolute;display:block;border:0;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.15),0 2px 8px #0001;background:#163653;transform-origin:center}
+@media (max-width:520px){button{padding:9px;font-size:12px}}
+</style></head>
+<body>
+<nav aria-label="Режим просмотра">
+<button id="desktop" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-5 0h10"/></svg>Desktop 1512×945</button>
+<button id="mobile" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="1" width="12" height="22" rx="2"/><path d="M10 19h4"/></svg>Mobile 393×852</button>
+</nav>
+<main><iframe title="Гласс-Хаус Крым" src="index.html?preview" allow="clipboard-write"></iframe></main>
+<script>
+const frame=document.querySelector('iframe'),stage=document.querySelector('main'),buttons=[...document.querySelectorAll('button')]
+if(matchMedia('(pointer:coarse) and (max-width:900px)').matches)location.replace('index.html?preview')
+let phone=location.search.includes('mobile')
+function fit(){
+ let [w,h]=phone?[393,852]:[1512,945]
+ frame.width=w;frame.height=h
+ const s=Math.min(1,(stage.clientHeight-32)/h,(stage.clientWidth-48)/w)
+ frame.style.transform='scale('+s+')'
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(phone))))
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ phone=!!i;fit()
+ try{frame.contentWindow.scrollTo({top:0,behavior:'instant'})}catch{frame.src='index.html?preview&'+i}
+})
+addEventListener('resize',fit);fit()
+</script>
+</body></html>
