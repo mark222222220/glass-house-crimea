@@ -68,7 +68,7 @@ function calc(){
 function paint(){
  ctx.clearRect(0,0,wave.width,90)
  if(playing)fft.getByteTimeDomainData(buffer)
- ctx.fillStyle=indoor?'#86cbdd':'#ffffff'
+ ctx.fillStyle=indoor?'#f4b581':'#fcf3e8'
  for(let i=0;i<42;i++){
   const mag=playing?Math.max(3,Math.min(84,Math.abs(buffer[5*i]-128)*3)):3+Math.abs(Math.sin(i*.65)*Math.sin(i*.29))*(indoor?9:30)
   ctx.fillRect(4+i*7,45-mag/2,4,mag)

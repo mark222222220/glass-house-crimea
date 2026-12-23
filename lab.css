@@ -2,28 +2,29 @@
 #lab h3{margin:0 0 26px;font-size:40px}
 #lab h4{font-size:23px;font-weight:510;margin:0 0 20px;letter-spacing:-.04em}
 #lab select{font-size:19px}
-#lab-formula{margin:9px 0 22px;color:#496479;font-size:15px}
+#lab-formula{margin:9px 0 22px;color:#6f4a49;font-size:15px}
 .lab-grid{display:grid;grid-template-columns:1fr 1fr;border-radius:13px;overflow:hidden}
 .lab-grid>div{padding:27px 25px}
-.acoustics{background:linear-gradient(140deg,#164563,#0d2539);color:white}
-.thermal{background:#e5eef2}
-#play{background:#fff;display:grid;place-items:center;width:52px;height:52px;flex-shrink:0;border-radius:100%}
+.acoustics{background:linear-gradient(140deg,#67323e,var(--ink));color:#fcf3e8}
+.acoustics button:focus-visible{outline-color:var(--accent)}
+.thermal{background:#f4e3d0}
+#play{background:var(--accent);display:grid;place-items:center;width:52px;height:52px;flex-shrink:0;border-radius:100%}
 #play span{position:absolute;overflow:hidden;clip-path:inset(100%);height:1px;width:1px}
-#play svg{stroke:none;fill:#14334b}
+#play svg{stroke:none;fill:var(--ink)}
 .soundtrack{display:flex;align-items:center;gap:15px}
 #wave{width:calc(100% - 72px);height:48px}
-.place{display:flex;border:1px solid #ffffff50;border-radius:60px;padding:4px;margin:20px 0 29px}
+.place{display:flex;border:1px solid #fcf3e870;border-radius:60px;padding:4px;margin:20px 0 29px}
 .place button{width:50%;border-radius:55px;min-height:40px;font-size:15px;letter-spacing:-.02em}
-.place button[aria-pressed=true]{background:white;color:var(--ink)}
+.place button[aria-pressed=true]{background:#fcf3e8;color:var(--ink)}
 #loss{font-size:21px;letter-spacing:-.025em;font-weight:480}
-#lab #hear{color:#d2e3ec;font-size:14px;line-height:1.45;margin-top:8px}
+#lab #hear{color:#f4e3d0;font-size:14px;line-height:1.45;margin-top:8px}
 #watts{font-size:clamp(34px,4vw,48px);letter-spacing:-.065em;line-height:1.1;overflow-wrap:anywhere}
 #lab #metric{margin:7px 0 18px;font-size:14px}
-.thermal label{display:block;color:#19354a;font-size:15px}
+.thermal label{display:block;color:var(--ink);font-size:15px}
 .thermal output{float:right}
-.thermal input{accent-color:#1b6286;padding:0;box-shadow:none;border:0;height:26px;margin:2px 0 7px;cursor:pointer}
-.thermal input:focus-visible{outline:2px solid #1877b1}
-#link-area{font-size:14px;border-bottom:1px solid #839aa6}
+.thermal input{accent-color:#b15a32;padding:0;box-shadow:none;border:0;height:26px;margin:2px 0 7px;cursor:pointer}
+.thermal input:focus-visible{outline:2px solid var(--ink)}
+#link-area{font-size:14px;border-bottom:1px solid #b15a32}
 #lab .lab-note,#lab details p{font-size:14px;max-width:none;margin:17px 0 0}
 #lab summary{font-size:16px;letter-spacing:-.02em;padding-block:12px}
 #lab details p{margin:0 0 13px}

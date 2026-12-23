@@ -1,8 +1,8 @@
 /* Local photo-measurement workspace. */
 #gh-measure {
   --ghm-pad:clamp(20px,3.8vw,32px);
-  background:#f7fafb;
-  color:#11293a;
+  background:#fcf3e8;
+  color:var(--ink);
   border:0;
   width:calc(100% - 28px);
   max-width:556px;
@@ -14,7 +14,7 @@
   overscroll-behavior:contain;
 }
 #gh-measure:has(.ghm-editor:not([hidden])){max-width:740px}
-#gh-measure::backdrop {background:#0b2134ad;backdrop-filter:blur(7px)}
+#gh-measure::backdrop {background:#31141ead;backdrop-filter:blur(7px)}
 #gh-measure [hidden]{display:none!important}
 #gh-measure .ghm-head,#gh-measure .ghm-tools,#gh-measure .ghm-row,
 #gh-measure .ghm-custom,#gh-measure button{
@@ -41,12 +41,12 @@
 }
 #gh-measure button:disabled{opacity:.42;cursor:default}
 #gh-measure button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
-#gh-measure .ghm-icon{width:42px;height:42px;border:1px solid #baccd6}
-#gh-measure p,#gh-measure small{display:block;color:#365467;line-height:1.45;max-width:none;letter-spacing:-.01em;margin:0}
+#gh-measure .ghm-icon{width:42px;height:42px;border:1px solid #a47e6c}
+#gh-measure p,#gh-measure small{display:block;color:#6f4a49;line-height:1.45;max-width:none;letter-spacing:-.01em;margin:0}
 #gh-measure p{font-size:16px}
 #gh-measure small{font-size:14px}
-#gh-measure .ghm-action{padding:0 24px;min-height:50px;background:#11293a;color:#fff}
-#gh-measure .ghm-secondary{background:transparent;color:#11293a;border:1px solid #b7cbd6}
+#gh-measure .ghm-action{padding:0 24px;min-height:50px;background:var(--ink);color:#fcf3e8}
+#gh-measure .ghm-secondary{background:transparent;color:var(--ink);border:1px solid #926b5a}
 #gh-measure .ghm-pick{
   display:flex;
   flex-direction:column;
@@ -54,23 +54,23 @@
   justify-content:center;
   gap:16px;
   padding:25px 12px;
-  border:1px dashed #91afbf;
+  border:1px dashed #b15a32;
   border-radius:12px;
   margin:23px 0 18px;
-  background:#e9f2f6;
+  background:#f4e3d0;
 }
-#gh-measure .ghm-pick.ghm-over{background:#d6e8f0;border-color:#153b51}
+#gh-measure .ghm-pick.ghm-over{background:var(--accent);border-color:var(--ink)}
 #gh-measure .ghm-pick>svg{width:100%;height:clamp(92px,17svh,148px)}
 #gh-measure .ghm-shoot{display:none}
 #gh-measure .ghm-return{margin:0 auto 15px}
 #gh-measure .ghm-load:not(:empty){margin-bottom:16px;color:#8f4322}
 #gh-measure .ghm-editor{display:flex;flex-direction:column;gap:12px}
-#gh-measure .ghm-reference label{font-size:14px;min-width:0;color:#3b5a6c}
+#gh-measure .ghm-reference label{font-size:14px;min-width:0;color:#6f4a49}
 #gh-measure .ghm-custom{margin-top:11px}
 #gh-measure .ghm-custom label{width:50%}
 #gh-measure input,#gh-measure select{
   display:block;
-  color:#11293a;
+  color:var(--ink);
   padding:8px 0;
   margin-top:1px;
   line-height:1.25;
@@ -78,16 +78,16 @@
   font-size:16px;
   background:none;
   border:0;
-  border-bottom:1px solid #92adbc;
+  border-bottom:1px solid #a47e6c;
   width:100%;
 }
-#gh-measure .ghm-guide{color:#11293a;font-size:16px;font-weight:510}
+#gh-measure .ghm-guide{color:var(--ink);font-size:16px;font-weight:510}
 #gh-measure canvas{
   display:block;
   width:100%;
   height:clamp(210px,calc(100svh - 428px),510px);
   aspect-ratio:auto;
-  background:#dce7ed;
+  background:#ebd7c3;
   border-radius:9px;
   cursor:crosshair;
   touch-action:none;
@@ -96,7 +96,7 @@
 }
 #gh-measure .ghm-reference[hidden]~canvas{height:clamp(210px,calc(100svh - 382px),510px)}
 #gh-measure .ghm-reference:has(.ghm-custom:not([hidden]))~canvas{height:clamp(180px,calc(100svh - 502px),480px)}
-#gh-measure canvas:focus-visible{outline:2px solid #0078ac;outline-offset:3px}
+#gh-measure canvas:focus-visible{outline:2px solid #b15a32;outline-offset:3px}
 #gh-measure canvas.ghm-pan{cursor:grab}
 #gh-measure .ghm-tools{justify-content:flex-end;gap:3px}
 #gh-measure .ghm-scale{min-width:46px;font-size:14px}
@@ -107,8 +107,8 @@
 #gh-measure .ghm-editor .ghm-row{justify-content:space-between;margin-top:3px}
 #gh-measure .ghm-editor .ghm-row .ghm-next{min-width:168px}
 @media (hover:hover){
-  #gh-measure button.ghm-action:hover:enabled{background:#1b5577;color:white}
-  #gh-measure .ghm-icon:hover:enabled{background:#dae9f0}
+  #gh-measure button.ghm-action:hover:enabled{background:#9b4927;color:#fcf3e8}
+  #gh-measure .ghm-icon:hover:enabled{background:var(--accent)}
 }
 @media (pointer:coarse){
   #gh-measure .ghm-shoot{display:flex}

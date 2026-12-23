@@ -57,14 +57,14 @@
         <p>Приложите лист А4 или прямоугольный предмет известного размера к стеклу. Сфотографируйте стекло целиком, по возможности прямо перед собой.</p>
         <div class="ghm-pick">
           <svg viewBox="0 0 252 126" aria-hidden="true">
-            <g stroke="#53788e" stroke-width="1.3">
-              <path d="M66 19h120v92H66z" fill="#c6dfe9"/>
-              <path d="M71 24h110v82H71zM73 87l35-61m-37 47 28-49m24 82 48-82m-36 82 46-78" stroke="#f8ffff" stroke-width="2.5"/>
+            <g stroke="#8c5441" stroke-width="1.3">
+              <path d="M66 19h120v92H66z" fill="#f4b581"/>
+              <path d="M71 24h110v82H71zM73 87l35-61m-37 47 28-49m24 82 48-82m-36 82 46-78" stroke="#fcf3e8" stroke-width="2.5"/>
               <path d="M64 12V6h124v6M59 19h-6v92h6" stroke-dasharray="3 3"/>
               <path d="M110 42h32v45h-32z" fill="white"/>
             </g>
-            <text x="126" y="69" fill="#11354a" font-size="12" text-anchor="middle" stroke="none">А4</text>
-            <g stroke="#0b577c" stroke-width="1.8"><path d="M105 48V37h11m20 0h11v11m0 33v11h-11m-20 0h-11V81"/></g>
+            <text x="126" y="69" fill="#421d29" font-size="12" text-anchor="middle" stroke="none">А4</text>
+            <g stroke="#421d29" stroke-width="1.8"><path d="M105 48V37h11m20 0h11v11m0 33v11h-11m-20 0h-11V81"/></g>
           </svg>
           <div class="ghm-row">
             <button class="ghm-action ghm-browse">${icon('M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6')}Выбрать фото</button>
@@ -144,21 +144,21 @@
     observer.observe(canvas)
     function outline(points,live){
       if(!points.length)return
-      const color=live?'#0078ac':'#02765a'
+      const color=live?'#421d29':'#b15a32'
       ctx.save()
       ctx.beginPath()
       points.map(screen).forEach(({x,y},i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
       if(points.length===4)ctx.closePath()
-      ctx.fillStyle=live?'#25afe127':'#2cd3a82b'
+      ctx.fillStyle=live?'#b15a3227':'#f4b58136'
       if(points.length===4)ctx.fill()
       if(!live)ctx.setLineDash([6,5])
-      ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()
+      ctx.strokeStyle='#fcf3e8';ctx.lineWidth=4;ctx.stroke()
       ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()
       if(live)points.map(screen).forEach(({x,y},i)=>{
         ctx.beginPath();ctx.arc(x,y,10,0,2*Math.PI)
-        ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
+        ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fcf3e8';ctx.lineWidth=2;ctx.stroke()
         ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
-        ctx.fillStyle='white';ctx.fillText(String(i+1),x,y+.6)
+        ctx.fillStyle='#fcf3e8';ctx.fillText(String(i+1),x,y+.6)
       })
       ctx.restore()
     }
@@ -174,7 +174,7 @@
       const cx=spot.x<W/2?W-58:58,cy=58
       ctx.save()
       ctx.beginPath();ctx.arc(cx,cy,45,0,2*Math.PI)
-      ctx.fillStyle='#153040';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke()
+      ctx.fillStyle='#421d29';ctx.fill();ctx.strokeStyle='#fcf3e8';ctx.lineWidth=4;ctx.stroke()
       ctx.clip()
       ctx.drawImage(picture,cx-magnify.x*iw*3,cy-magnify.y*ih*3,iw*3,ih*3)
       crosshair(cx,cy)
@@ -187,8 +187,8 @@
         ctx.moveTo(x+2*dir,y);ctx.lineTo(x+16*dir,y)
         ctx.moveTo(x,y+2*dir);ctx.lineTo(x,y+16*dir)
       }
-      ctx.strokeStyle='white';ctx.lineWidth=3;ctx.stroke()
-      ctx.strokeStyle='#103a50';ctx.lineWidth=1.5;ctx.stroke()
+      ctx.strokeStyle='#fcf3e8';ctx.lineWidth=3;ctx.stroke()
+      ctx.strokeStyle='#421d29';ctx.lineWidth=1.5;ctx.stroke()
     }
     function dimensions(){
       if(ref.value==='vertical')return [210,297]

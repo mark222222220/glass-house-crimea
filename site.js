@@ -7,14 +7,27 @@ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches&&!demo
 const useMobile=matchMedia('(max-width:900px),(max-aspect-ratio:4/5)')
 const portrait=matchMedia('(max-aspect-ratio:4/5)')
 const panorama=$(".landscape")
-const scene=makeGlass(),photo=$('#coast'),layer=$('#glass'),views=all('.view')
+const scene=makeGlass(useMobile.matches),photo=$('#coast'),layer=$('#glass'),views=all('.view')
 let mobile,anchors=[],w=0,h=0,poses=[],progress={value:0},timeline,trigger
 let shift=0,drawing=false,drag=false
 let vista="sea",hasScrolled=false, lastNav=""
 const mast=$(".mast"),explore=$(".explore"),heroView=views[0],navLinks=all("#nav a[href^='#']")
+const heroText=$('.hero-text'),heroFoot=$('.hero-foot')
+const rowElements=[$('#applications'),$('.production'),$('#faq')]
+const sections=all('section')
 let viewportY=0, hotspots=[], zones=[], storyRows=[], faqTop=0
+let previousFooter=-1,previousOffset=NaN,previousHero=NaN,previousStage=""
+let maxScroll=0
 const controls={intro:0,tiltX:0,tiltY:0,spread:.9,two:1,part:0,tint:0,sx:1,sy:1,rotate:0,pulse:0}
 const mix=(a,b,t)=>a+(b-a)*t,clamp=x=>Math.min(1,Math.max(0,x)),smooth=t=>clamp(t)**2*(3-2*clamp(t))
+// Ease only the ends of the interval. This bounds speed during the long
+// transfers between the text blocks, including fast swipes in reverse.
+function glide(x){
+ const u=clamp(x),r=.18
+ if(u<r)return .5*u*u/(r*(1-r))
+ if(u>1-r)return 1-.5*(1-u)*(1-u)/(r*(1-r))
+ return (u-.5*r)/(1-r)
+}
 const yPage=el=>el.getBoundingClientRect().top+scrollY
 function drawSoon(){
  if(drawing)return
@@ -51,7 +64,8 @@ function pose(view,i){
 }
 function resize(){
  const oldMob=mobile
- w=layer.clientWidth;h=layer.clientHeight;mobile=useMobile.matches
+ w=panorama.clientWidth;h=panorama.clientHeight;mobile=useMobile.matches
+ if(!w||!h)return
  const src=vista==='sea'?(portrait.matches?coastImages.tall:coastImages.wide):coastImages[vista]
  if(photo.getAttribute('src')!==src)photo.src=src
  scene.size(w,h,mobile)
@@ -61,8 +75,7 @@ function resize(){
  const heroBox=heroView.getBoundingClientRect()
  hotspots=[heroBox.left,heroBox.top+scrollY,heroBox.width,heroBox.height]
  viewportY=innerHeight
- const sections=all('section')
- const extras=[$('#applications'),$('.production'),$('#faq')]
+ const extras=rowElements
  // Interpolate across the join between scenes, and continue the page's
  // native movement while reading longer articles in each section.
  zones=sections.map((s,i)=>{
@@ -72,40 +85,81 @@ function resize(){
    return {top,base:i===5?end:i===0?0:Math.min(end-1,top+Math.max(0,Math.min((height-innerHeight)*.34,36))-dock*.32),end:top+height,bottom:top+s.offsetHeight}
  })
  anchors=zones.map(z=>z.base)
- storyRows=all('.applications,.production,.faq').map(el=>({el,top:yPage(el),height:el.offsetHeight}))
+ storyRows=rowElements.map(el=>({el,top:yPage(el),height:el.offsetHeight,shown:-1}))
  faqTop=yPage($('#faq'))
  if(oldMob!==mobile)controls.rotate=0
- if(trigger)trigger.kill()
- if(timeline)timeline.kill()
+ maxScroll=end
+ if(timeline)timeline.clear()
+ else timeline=gsap.timeline({paused:true,defaults:{ease:'none'}})
  progress.value=0
- timeline=gsap.timeline({paused:true,defaults:{ease:'none'}})
- anchors.slice(1).forEach((a,i)=>timeline.to(progress,{value:i+1,duration:Math.max(1,a-anchors[i])}))
- trigger=ScrollTrigger.create({animation:timeline,trigger:document.body,start:0,end:()=>Math.max(1,document.documentElement.scrollHeight-innerHeight),scrub:true,onUpdate:drawSoon,onRefresh:drawSoon})
+ anchors.slice(1).forEach((a,i)=>timeline.fromTo(progress,{value:i},{value:i+1,duration:Math.max(1,a-anchors[i]),immediateRender:false}))
+ if(!trigger)trigger=ScrollTrigger.create({animation:timeline,trigger:document.body,start:0,end:()=>maxScroll,scrub:true,onUpdate:drawSoon,onRefresh:drawSoon})
  trigger.refresh()
- draw()
+ drawSoon()
 }
 function draw(){
  if(!poses.length)return
- let now=Math.max(0,Math.min(progress.value,5))
+ // Use the same scroll sample for camera, object and DOM. Safari can
+ // composite a scroll before ScrollTrigger has delivered the next tick.
+ const y=Math.max(0,Math.min(maxScroll,window.scrollY))
+ if(mobile&&Math.abs(timeline.time()-y)>.01)timeline.time(y,true)
+ let now=mobile?progress.value:Math.max(0,Math.min(progress.value,5))
  if(quiet)now=Math.round(now)
  const i=Math.min(4,Math.floor(now))
  let t=now-i
  let a=poses[i],b=poses[i+1],p={}
  let offset=0
  if(!quiet){
-   if(i===0)offset=-Math.max(0,scrollY)*.76
-   else if(i===4)offset=Math.max(0,anchors[5]-scrollY)*.72
+   if(i===0)offset=-Math.max(0,y)*.76
+   else if(i===4)offset=Math.max(0,anchors[5]-y)*.72
  }
- panorama.style.transform='translate3d(0,'+offset+'px,0)'
+ if(previousOffset!==offset){
+   panorama.style.transform='translate3d(0,'+offset+'px,0)'
+   previousOffset=offset
+ }
+ p.scroll=y
  p.shift=offset/h
  const linger=i>=2
  let travel=smooth((t-.18)/.64),mid=Math.sin(Math.PI*travel)
  let at0=1-smooth((t-.13)/.72),at1=smooth((t-.2)/.67)
  for(let key of Object.keys(a))p[key]=mix(a[key],b[key],travel)
- p.cy=p.y-scrollY
+ p.cy=p.y-y
  p.cx=p.x
  // Camera deviations in the five joins. Scale is continuous at both ends.
- if(linger&&!quiet){
+ if(mobile&&!quiet){
+   // Fold at the outer edge, travel along the margin, then cross the
+   // section boundary horizontally. Times are relative to the anchor pair.
+   const dir=i===3?-1:1,edge=Math.min(w*.026,30)
+   const startX=dir>0?w-edge:edge,finishX=w-startX
+   const seam=b.start+(i===0?32:i===4?66:0)
+   const center=linger?.657:.5
+   const width=linger?.104:.128
+   const depart=linger?.132:.207,arrive=linger?.858:.793
+   const folded=smooth(t/depart),open=smooth((t-arrive)/(1-arrive))
+   const cross=glide((t-center+width)/(2*width))
+   const blade=Math.min(112,w*.265),line=Math.min(w*.426,188)
+   const roll=smooth(1-Math.abs(t-center)/(width*1.17))
+   const swell=smooth(1-Math.abs(t-center)/(width*.68))
+   const rise=glide((t-depart*.85)/(center-width*.83-depart*.85))
+   const fall=glide((t-center-width*.83)/(arrive+(1-arrive)*.15-center-width*.83))
+   const from=1-folded,between=folded-open
+   p.cx=a.x*from+mix(startX,finishX,cross)*between+b.x*open
+   p.cy=a.y+(seam-a.y)*rise+(b.y-seam)*fall-y
+   p.h=a.h*from+mix(blade,line,swell)*between+b.h*open
+   p.rx=a.rx*from+b.rx*open
+   p.ry=a.ry*from+(-89+11*roll)*between+b.ry*open
+   p.rz=a.rz*from+(i%2?-1:1)*90*roll+b.rz*open
+   const unit=.14+.69*controls.spread
+   p.gap=(i===1?unit:a.gap)*from+(.055+.009*roll)*between+(i===0?unit:b.gap)*open
+   p.frame=a.frame*from+b.frame*open
+   p.extra=a.extra*from+b.extra*open
+   p.dark=a.dark*from+b.dark*open
+   p.sea=a.sea*from+b.sea*open
+   p.visible=linger?1-.62*smooth((t-.12)/.07)*(1-smooth((t-.46)/.09)):1
+   // Reuse the raster when the thin edge only translates.
+   mid=between
+   p.detail=i===0?open:i===1?from:0
+ }else if(linger&&!quiet){
    // Each route has a separate intermediate pose within the article. Its
    // centre follows the document, so native scrolling still controls every frame.
    const row=storyRows[i-2],edge=Math.min(w*.026,33)
@@ -114,23 +168,7 @@ function draw(){
    const A=[0,a.x,a.y,a.h,a.rx,a.ry,a.rz,a.gap,a.frame,a.extra,a.sea,a.dark]
    const B=[1,b.x,b.y,b.h,b.rx,b.ry,b.rz,b.gap,b.frame,b.extra,b.sea,b.dark]
    let track
-   if(mobile){
-    const outbound=i===3?near:far, incoming=i===3?far:near
-    const blade=Math.min(138,w*.34),line=Math.min(w*.45,204)
-    const gap=i===4?68:0
-    const seam=b.start+gap
-    const factory=i===3?1:0
-    const sign=i===3?-1:1
-    track=[A,
-      [.16,outbound,a.y,blade,0,-88,0,.056,0,0,0,factory],
-      [.32,outbound,row.top-12,blade,2,-87,0,.066,0,0,0,factory],
-      [.46,outbound,row.top+row.height*.43,blade,-7,-89,0,.06,0,0,0,factory],
-      [.57,outbound,seam,blade,0,-87,0,.057,0,0,0,factory],
-      [.66,w*.5,seam,line,0,-78,sign*90,.064,0,0,0,.4],
-      [.74,incoming,seam,blade,0,-87,0,.06,0,0,0,1-factory],
-      [.83,incoming,b.y,blade,0,-88,0,.054,0,0,0,b.dark],
-      B]
-   }else{
+   {
     const compact=Math.min(w*.172,h*.276)
     const seam=b.start
     if(i===2){
@@ -165,43 +203,20 @@ function draw(){
    const start=track[k-1],end=track[k],r=smooth((t-start[0])/(end[0]-start[0]))
    const v=start.map((startValue,j)=>mix(startValue,end[j],r))
    ;[,p.cx,p.cy,p.h,p.rx,p.ry,p.rz,p.gap,p.frame,p.extra,p.sea,p.dark]=v
-   p.cy-=scrollY
+   p.cy-=y
    p.visible=1
-   // Linger in the margin without obscuring body copy.
-   if(mobile)p.visible=1-.59*smooth((t-.155)/.09)*(1-smooth((t-.48)/.12))
  }else if(!mobile){
    const z=smooth((t-.14)/.72)
-   p.cy=mix(a.y,b.y,z)-scrollY
-   if(i===0){p.cx=mix(a.x,b.x,smooth((t-.10)/.68));p.cy=mix(a.y,b.y,smooth((t-.24)/.61))-scrollY}
+   p.cy=mix(a.y,b.y,z)-y
+   if(i===0){p.cx=mix(a.x,b.x,smooth((t-.10)/.68));p.cy=mix(a.y,b.y,smooth((t-.24)/.61))-y}
    p.cx+=mid*w*[.016,-.024,.02,-.025,.035][i]
    p.h*=1-mid*[.55,.38,.54,.49,.42][i]
    p.ry+=mid*[28,91,-78,83,-47][i]
    p.rz+=mid*[-12,14,30,-15,14][i]
    p.extra*=1-.92*mid
    if(i===1)p.cy-=mid*h*.08
- }else{
-   // Fold to a polished edge, travel beside the text, cross the gutter
-   // horizontally, and unfold in the following composition.
-   const departing=t<.5, stop=departing?a:b
-   const u=departing?t:1-t
-   const dir=([1,1,-1,1,-1][i])*(departing?1:-1)
-   const inward=smooth((u-.425)/.075),travelY=smooth((u-.319)/.102)
-   const narrow=smooth((u-.174)/.145)
-   const edge=dir>0?w-Math.min(w*.028,12):Math.min(w*.028,12)
-   p.cx=mix(mix(stop.x,edge,narrow),w*(.5+.04*dir*(1-inward)),inward)
-   const targetY=b.start+(i===0?17:i===4?4:0)
-   p.cy=mix(stop.y,targetY,travelY)-scrollY
-   const slim=Math.min(122,w*.28)
-   p.h=mix(mix(stop.h,slim,narrow),Math.min(w*.49,206),inward**2)
-   p.ry=mix(stop.ry,Math.sign(stop.ry)*(89-inward*[13,19,17,14,18][i]),narrow)
-   p.rz=mix(stop.rz,0,narrow)+inward*90*(i%2?1:-1)
-   p.rx=mix(stop.rx,0,narrow)
-   p.extra=stop.extra*(1-narrow)
-   p.gap=mix(stop.gap,.05+.017*inward,narrow)
-   p.frame=stop.frame*(1-narrow)
-   if(i===4&&departing)p.cx=mix(mix(stop.x,12,narrow),w*.5,inward)
  }
- if(quiet){p.cy=p.y-scrollY;p.cx=p.x}
+ if(quiet){p.cy=p.y-y;p.cx=p.x}
  p.extra=smooth(p.extra);p.dark=smooth(p.dark)
  p.frame=smooth(p.frame)
  if(!mobile&&!linger){
@@ -215,56 +230,60 @@ function draw(){
  p.rz+=entrance*6
  p.gap=mix(p.gap,.144,entrance)
  p.shine=-entrance*.95+controls.tiltX*hover*.018+mid*(i%2?.28:-.25)+shift*.045+controls.pulse*.4
- const rawAngle=(((controls.rotate%360)+540)%360-180)
- p.ry+=rawAngle*(1-smooth(mid*1.6))+controls.pulse*11
+ p.ry+=controls.rotate*(returning?1-smooth(Math.abs(y-rotationOrigin)/(w*.47)):1)+controls.pulse*11
  p.rx+=shift*1.8
  p.visible=p.visible??1
  p.tint=controls.tint
- p.detail=i===0?at1:i===1?at0:0
+ p.detail??=i===0?at1:i===1?at0:0
  p.part=controls.part
  const unfold=clamp((.36-Math.abs(1-now))/.23)
- p.gap=mix(p.gap,.14+.69*controls.spread,unfold)
- p.ry+=unfold*(.9-controls.spread)*24
+ if(!mobile||quiet)p.gap=mix(p.gap,.14+.69*controls.spread,unfold)
+ p.ry+=(mobile?p.detail:unfold)*(.9-controls.spread)*24
  const twoInfluence=clamp(Math.min(now/.89,(3-now)*1.6)+Math.max(0,1-Math.abs(4-now)*1.5))
  p.two=mix(1,controls.two,twoInfluence)
  const order=smooth(1-Math.abs(now-4)*1.6)
  p.sx=mix(1,controls.sx,order);p.sy=mix(1,controls.sy,order)
- if(!mobile&&i===0){
-   const f=$('.hero-foot')
-   f.style.opacity=1-smooth((now-.175)/.10)
-   f.style.pointerEvents=now>.275?'none':'auto'
- }else if(!mobile||quiet){
-   $('.hero-foot').style.opacity=now<.28?1:0;$('.hero-foot').style.pointerEvents=now<.28?'auto':'none'
- }else{
-   $('.hero-foot').style.opacity=1;$('.hero-foot').style.pointerEvents='auto'
+ const footer=mobile?1:1-smooth((now-.175)/.10)
+ if(previousFooter!==footer){
+   heroFoot.style.opacity=footer
+   heroFoot.style.pointerEvents=footer<.02?'none':'auto'
+   previousFooter=footer
  }
  const point=scene.draw(p)
  const pin=now<.22 && !!point && !drag
- explore.hidden=!pin
+ if(explore.hidden===pin)explore.hidden=!pin
  if(pin){
-  const [x,y,vw,vh]=hotspots
-  explore.style.left=Math.max(16,Math.min(vw-(mobile?20:115),point.x-x))+'px'
-  explore.style.top=Math.max(28,Math.min(vh-40,point.y+scrollY-y))+'px'
+  const [x0,y0,vw,vh]=hotspots
+  const dx=Math.max(16,Math.min(vw-(mobile?20:115),point.x-x0))
+  const dy=Math.max(28,Math.min(vh-40,point.y+y-y0))
+  explore.style.transform='translate3d('+dx+'px,'+dy+'px,0) translate('+(mobile?-17:-20)+'px,-50%)'
  }
- const scrolled=scrollY>45
+ const scrolled=y>45
  if(hasScrolled!==scrolled){mast.classList.toggle('docked',scrolled);hasScrolled=scrolled}
- let view=0;zones.forEach((z,n)=>{if(scrollY+viewportY*.29>=z.top)view=n})
+ let view=0;zones.forEach((z,n)=>{if(y+viewportY*.29>=z.top)view=n})
  let link=['home','unit','types','factory','request','contact'][view]
- if(view===4&&scrollY+viewportY*.29>=faqTop)link='faq'
- if(view===2&&scrollY+viewportY*.29>=storyRows[0].top)link='applications'
+ if(view===4&&y+viewportY*.29>=faqTop)link='faq'
+ if(view===2&&y+viewportY*.29>=storyRows[0].top)link='applications'
  if(lastNav!==link){
   navLinks.forEach(a=>{if(a.hash==='#'+link)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
   lastNav=link
  }
  if(!quiet){
    const d=smooth(clamp(now*1.83))
-   $('.hero-text').style.transform='translate3d(0,'+(-d*viewportY*.12)+'px,0)'
+   if(d!==previousHero){
+     heroText.style.transform='translate3d(0,'+(-d*viewportY*.12)+'px,0)'
+     previousHero=d
+   }
    for(const item of storyRows){
-     const u=clamp((scrollY+viewportY-item.top)/(viewportY*.66))
-     item.el.style.setProperty('--reveal',smooth(u))
+     const u=clamp((y+viewportY-item.top)/(viewportY*.66))
+     if(u!==item.shown){
+       item.shown=u
+       item.el.style.setProperty('--reveal',smooth(u))
+     }
    }
  }
- layer.dataset.stage=now.toFixed(3)
+ const stage=now.toFixed(3)
+ if(stage!==previousStage){layer.dataset.stage=stage;previousStage=stage}
 }
 function update(values,duration=.65){
  gsap.to(controls,{...values,duration:quiet?0:duration,ease:'power2.inOut',overwrite:'auto',onUpdate:drawSoon})
@@ -279,15 +298,25 @@ heroView.addEventListener('pointermove',e=>{
  }
 })
 heroView.addEventListener('pointerleave',()=>aim(0,0))
+let returning=false,rotationOrigin=0
+function beginRotation(){
+ gsap.killTweensOf(controls,'rotate')
+ normalizeRotation()
+ returning=false
+}
+function normalizeRotation(){
+ controls.rotate=((controls.rotate%360+540)%360)-180
+}
 function turn(){
- if(!quiet)update({rotate:controls.rotate+360},1.6)
+ beginRotation()
+ if(!quiet){gsap.to(controls,{rotate:controls.rotate+360,duration:1.95,ease:'sine.inOut',overwrite:'auto',onUpdate:drawSoon,onComplete:normalizeRotation})}
  else update({rotate:controls.rotate+45})
 }
 $('.turn').onclick=turn
 views.forEach((v,index)=>{
  v.addEventListener('pointerdown',e=>{
   if(e.target.closest('button,a,input,label,.model-tools')||e.button!==0||!e.isPrimary)return
-  gsap.killTweensOf(controls,'rotate');drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:controls.rotate,active:false}
+  beginRotation();drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:controls.rotate,active:false}
   v.setPointerCapture(e.pointerId)
  })
  v.addEventListener('pointermove',e=>{
@@ -301,13 +330,19 @@ views.forEach((v,index)=>{
  })
  function end(e){
    if(!drag||e.pointerId!==drag.id)return
+   normalizeRotation()
    if(!drag.active&&e.type==='pointerup'&&Math.abs(e.clientY-drag.y)<6)update({rotate:controls.rotate+45})
    v.classList.remove('drag');drag=false;shift=0;drawSoon()
  }
  v.addEventListener('pointerup',end);v.addEventListener('lostpointercapture',end);v.addEventListener('pointercancel',end)
 })
 window.addEventListener('scroll',()=>{
- if(!drag&&Math.abs(controls.rotate%360)>.001&&!gsap.isTweening(controls))update({rotate:Math.round(controls.rotate/360)*360},.55)
+ if(!drag&&!returning&&Math.abs(controls.rotate)>.001){
+   beginRotation()
+   rotationOrigin=window.scrollY
+   returning=true
+   gsap.to(controls,{rotate:0,duration:quiet?0:.46,ease:'sine.inOut',onUpdate:drawSoon,onComplete:()=>{returning=false}})
+ }
  drawSoon()
 },{passive:true})
 const menu=$('.menu'),catalog=$('#catalog')
@@ -480,7 +515,9 @@ const observer=new ResizeObserver(measure)
 all('section').forEach(s=>observer.observe(s))
 photo.addEventListener('load',measure)
 window.addEventListener('glassready',measure)
-window.addEventListener('resize',()=>{if(!mobile||Math.abs(innerWidth-w)>2||Math.abs(h-innerHeight)>190)measure()},{passive:true})
+window.addEventListener('resize',()=>{
+ if(!mobile||Math.abs(innerWidth-w)>2||Math.abs(panorama.clientHeight-h)>2)measure()
+},{passive:true})
 window.addEventListener('pageshow',measure)
 document.fonts.ready.then(measure)
 resize()
