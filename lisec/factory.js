@@ -480,6 +480,7 @@ async function frameImage(img,url,signal){
     if(!playing)return
     playing=false
     play.classList.remove('buffering')
+    play.title=''
     run++
     cancelAnimationFrame(playFrame)
     video.pause()
@@ -516,8 +517,13 @@ async function frameImage(img,url,signal){
       lastTime=video.currentTime
       lastTick=now
       follow(lastTime)
-    }else if(now-lastTick>14500)useFrames()
-    play.classList.toggle('buffering',!sequence&&now-lastTick>350)
+    }else if(now-lastTick>(always?120000:14500))useFrames()
+    const waiting=!sequence&&now-lastTick>450
+    if(play.classList.contains('buffering')!==waiting){
+      play.classList.toggle('buffering',waiting)
+      playLabel.textContent=waiting?'Загрузка 4K…':'Пауза'
+      play.title=waiting?'Поставить на паузу':''
+    }
     playFrame=requestAnimationFrame(tick)
   }
   function startFilm(){
