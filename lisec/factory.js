@@ -179,7 +179,7 @@ async function frameImage(img,url,signal){
   const list=$('.still-list'),marks=$('.marks'),dialog=$('#chapters'),counter=$('.counter')
   const toggle=$('.motion'),hint=$('.scroll-hint'),credit=$('.disclosure')
   const portrait=matchMedia('(max-aspect-ratio: 4/5)'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  const net=navigator.connection,local=location.protocol==='file:'
+  const net=navigator.connection
   const context=canvas.getContext('2d',{alpha:false})
   const pad=(n,k=2)=>String(n).padStart(k,'0')
   const quality=$('.film-quality'),poster=$('#film-poster')
@@ -191,214 +191,222 @@ async function frameImage(img,url,signal){
     chapter.count=1+3*(chapter.count-1)
     chapter.poster*=3
   }
-  let still=false,variant='',range=0,pos=0,raf=0,initialized=false
-  let adapt=false,slowFrames=0,slowSince=0,lowBandwidth=false,always=false,compact=false,full=''
-  let active=-1,previous=-1,direction=1,selected=-1,drawn=-1,lastMode=''
-  let frames=[],offsets=[],capacity=10,queue=[],parallel=3
-  let settle=0,detail=null,loading=null,velocity=1,lastChange=0
-  const pool=new Map(),pending=new Map()
-  // Same frame order, lead-in and final hold as studio/preview4k.m.
+  // The small WebP stream covers every chapter first. Higher density frames arrive
+  // progressively. A gesture never waits for an individual HTTP range response.
+  let orientation='',full='',still=false,always=false,range=0,pos=0,raf=0,initialized=false
+  let active=-1,lastMode='',selected=-1,drawn=-1,drawnRank=0,painting=null,revision=0
+  let settle=0,detail=null,detailJob=null
+  let playing=false,sequence=false,playFrame=0,origin=0,clockStart=0,run=0
+  let pausedTime=0,pausedAt=-1,lastTick=0,lastTime=0,disposeMovie=null,profile=''
+  let transfer=null,startedMoving=false,rate=0,tier=0,packs=[],retry=0
   const fps=60,lead=30,hold=72,movieOffsets=[0]
   for(const chapter of film)movieOffsets.push(movieOffsets.at(-1)+chapter.count)
   const duration=(lead+movieOffsets.at(-1)+hold)/fps
-  let disposeMovie=null,detailJob=null
-  let playing=false,sequence=false,playFrame=0,origin=0,clockStart=0,run=0
-  let pausedTime=0,pausedAt=-1,lastTick=0,lastTime=0
-  const ticks=[],items=[]
+  const ticks=[],items=[],cache=new Map()
   const limited=()=>!!(net?.saveData || reduce.matches)
-  const connectionSlow=()=>!local && (lowBandwidth || /2g|3g/.test(net?.effectiveType) ||
-    (!net?.effectiveType && net?.downlink>0 && net.downlink<1.6))
+  const slow=()=>!!net?.saveData||/2g|3g/.test(net?.effectiveType)||(rate?rate<490000:net?.downlink>0&&net.downlink<4)
   function scale(){
-    const tall=portrait.matches
-    full=tall?'portrait4k':'uhd'
-    compact=!always && connectionSlow()
+    const tall=portrait.matches,next=tall?'tall':'wide'
     quality.hidden=still
-    play.hidden=still
+    play.hidden=false
+    if(still)playLabel.textContent='Смотреть фильм'
     quality.setAttribute('aria-pressed',String(always))
     quality.querySelector('span').textContent=always?'Всегда':'Авто'
-    quality.title=always?'Включить автоматический выбор качества':'Все кадры в 4K, включая быструю прокрутку'
-    const next=always?full:compact?(tall?'mini':'low'):(tall?'vertical':'flow')
-    if(variant===next)return
-    flush(true)
-    variant=next
-    canvas.dataset.quality=variant
-    frames=[];offsets=[]
-    film.forEach(({count},i)=>{
-      offsets.push(frames.length)
-      for(let j=0;j<count;j+=compact?6:1){
-        frames.push({i,j,url:compact?path(variant,i,j/3,'webp'):path(variant,i,j)})
-      }
-    })
-    offsets.push(frames.length)
-    capacity=always?5:compact?9:tall?16:12
-    parallel=always?3:local?4:3
+    quality.title=always?'Автоматическое качество фильма':'Фильм и стоп-кадры в 4K'
+    full=tall?'portrait4k':'uhd'
+    canvas.dataset.quality=always?full:tall?'vertical':'flow'
+    if(orientation===next)return
+    stopPacks()
+    flush()
+    orientation=next
+    startedMoving=false
+    rate=tier=0
+    packs=new Array(movieOffsets.at(-1))
   }
-  function free(image){image.close?.()}
+  function free(image){image?.close?.()}
+  function stopPacks(){
+    clearTimeout(retry)
+    transfer?.abort()
+    transfer=null
+  }
   function stopDetail(){
     clearTimeout(settle)
-    detailJob?.abort();detailJob=null
-    if(loading){loading.removeAttribute('src');loading=null}
+    detailJob?.abort()
+    detailJob=null
   }
   function releaseDetail(){
-    if(detail){detail.remove();detail=null}
+    detail?.remove()
+    detail=null
   }
-  function flush(retain=false){
+  function flush(){
     stopDetail()
-    if(retain!==true)releaseDetail()
-    for(const job of pending.values())job.abort()
-    pending.clear();queue=[]
-    for(const image of pool.values())free(image)
-    pool.clear()
-    previous=drawn=selected=-1
-    velocity=1
+    releaseDetail()
+    for(const image of cache.values())free(image)
+    cache.clear()
+    revision++
+    selected=drawn=-1
+    drawnRank=0
+    painting=null
   }
-  // This timeout only replaces a frame by its full-size twin. It cannot move the playhead.
+  function readBatch(bytes,offset,rank){
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+    let added=false
+    while(bytes.length-offset>=6){
+      const n=view.getUint16(offset),length=view.getUint32(offset+2)
+      if(n>=packs.length||length>1000000||!length)throw Error('Invalid frame stream')
+      if(bytes.length-offset<6+length)break
+      if(!packs[n]||packs[n].rank<rank){
+        packs[n]={blob:new Blob([bytes.subarray(offset+6,offset+6+length)],{type:'image/webp'}),rank}
+        added=true
+      }
+      offset+=6+length
+    }
+    if(added&&selected>=0&&(drawn!==selected||drawnRank<3))schedule()
+    return offset
+  }
+  async function loadPack(){
+    if(transfer||still||tier>2||document.hidden||playing&&!sequence)return
+    if((-root.getBoundingClientRect().top>range+innerHeight)||(!startedMoving&&tier>0))return
+    if(tier>0&&net?.saveData)return
+    const id=tier,job=transfer=new AbortController(),begin=performance.now()
+    let total=0
+    try{
+      const res=await fetch('media/auto/drag-'+orientation+'-'+id+'.bin',
+        {signal:job.signal,priority:id===0?'high':'low'})
+      if(!res.ok)throw Error(res.status)
+      if(res.body?.getReader){
+        const reader=res.body.getReader()
+        let buffer=new Uint8Array(0)
+        for(;;){
+          const {done,value}=await reader.read()
+          if(job!==transfer)return
+          if(done)break
+          total+=value.length
+          const next=new Uint8Array(buffer.length+value.length)
+          next.set(buffer);next.set(value,buffer.length)
+          buffer=next.slice(readBatch(next,0,id?2:1))
+        }
+        if(buffer.length)throw Error('Truncated frame stream')
+      }else{
+        const bytes=new Uint8Array(await res.arrayBuffer())
+        if(job!==transfer)return
+        total=bytes.length
+        readBatch(bytes,0,id?2:1)
+      }
+      if(job!==transfer)return
+      if(!id)rate=total*1000/Math.max(1,performance.now()-begin)
+      tier++
+      transfer=null
+      schedule()
+      if(!id&&!startedMoving)warmFilm()
+      if(startedMoving)loadPack()
+    }catch{
+      if(job!==transfer)return
+      transfer=null
+      retry=setTimeout(loadPack,2500)
+    }
+  }
   function refine(id){
-    if((id && always) || compact || still || playing)return
-    settle=setTimeout(async()=>{
-      if(selected!==id || document.hidden || still)return
-      const {i,j}=frames[id]
-      const image=loading=new Image()
-      image.decoding='async'
-      image.alt=''
-      image.id='film-detail'
-      image.dataset.frame=j
-      image.dataset.chapter=pad(i+1)
-      detailJob=new AbortController()
-      try{await frameImage(image,path(full,i,j),detailJob.signal)}catch{if(loading===image)loading=null;return}
-      if(loading!==image || selected!==id || still)return
-      loading=null
+    if(playing||still||document.hidden||selected!==id)return
+    const chapter=active,n=id-movieOffsets[active]
+    const image=new Image(),job=detailJob=new AbortController()
+    image.alt=''
+    image.id='film-detail'
+    image.dataset.chapter=pad(chapter+1)
+    image.dataset.frame=n
+    image.decoding='async'
+    frameImage(image,path(full,chapter,n),job.signal).then(()=>{
+      if(detailJob!==job||selected!==id||still||playing)return
       releaseDetail()
       detail=image
       canvas.after(detail)
-      canvas.dataset.chapter=pad(i+1)
-      canvas.dataset.frame=j
+      canvas.dataset.chapter=pad(chapter+1)
+      canvas.dataset.frame=n
       canvas.dataset.display=full
+      canvas.hidden=always
       drawn=id
+      drawnRank=3
       video.hidden=true
-    },id===0?0:local?58:120)
-  }
-  // file: cannot use fetch for sibling assets in Chromium.
-  async function decode(url,signal){
-    if(!always && !local && window.createImageBitmap){
-      const started=performance.now()
-      const body=await frameBlob(url,signal)
-      if(!signal.aborted && !compact && !always && body.size>4096){
-        const ms=performance.now()-started
-        if(ms>340 && body.size*1000/ms<250000){
-          if(!slowFrames)slowSince=started
-          slowFrames++
-        }else slowFrames=0
-        if(slowFrames>=3 && started-slowSince>600 && !lowBandwidth){
-          lowBandwidth=true
-          adapt=true
-        }
-      }
-      return createImageBitmap(body)
-    }
-    const image=new Image()
-    image.decoding='async'
-    const abort=()=>image.removeAttribute('src')
-    signal.addEventListener('abort',abort,{once:true})
-    try{return await frameImage(image,url,signal)}
-    finally{signal.removeEventListener('abort',abort)}
-  }
-  function pump(){
-    while(queue.length && pending.size<parallel){
-      const id=queue.shift()
-      if(pool.has(id)||pending.has(id))continue
-      const job=new AbortController()
-      pending.set(id,job)
-      decode(frames[id].url,job.signal).then(image=>{
-        if(job.signal.aborted)return free(image)
-        pool.set(id,image)
-        if(pool.size>capacity){
-          const oldest=pool.keys().next().value
-          free(pool.get(oldest));pool.delete(oldest)
-        }
-        if(drawn!==selected && frames[id].i===active)schedule()
-      }).catch(()=>{
-        if(job.signal.aborted || selected!==id)return
-        if(always){always=false;resize()}
-        else mode(true,true)
-      }).finally(()=>{
-        if(pending.get(id)===job)pending.delete(id)
-        pump()
-      })
-    }
+    }).catch(()=>{}).finally(()=>{if(detailJob===job)detailJob=null})
   }
   function request(id){
-    const oldDirection=direction,delta=id-previous,now=performance.now()
-    direction=delta>=0?1:-1
-    const gap=Math.abs(delta),jump=gap>32 || previous<0 || now-lastChange>92
-    velocity=jump||direction!==oldDirection?1:Math.max(1,.35*velocity+.65*gap)
-    previous=selected=id
-    lastChange=now
     stopDetail()
-    refine(id)
-    // Prioritise the predicted next display position, especially on long trackpad swipes.
-    const next=[id]
-    const look=pos===0?2:always?(velocity>1.6?0:2):compact?5:local?7:4
-    const stride=velocity>1.6?Math.round(velocity):1
-    for(let d=1;d<=look;d++){
-      const step=d<=3?stride*d:stride>1?(d%2?stride+1:stride-1)+Math.floor((d-4)/2)*stride:d
-      next.push(id+direction*step)
-    }
-    if(!always && stride===1 && id>0)next.push(id-direction,id-direction*2)
-    const keys=new Set(next.filter(k=>k>0 && k<frames.length))
-    for(const [k,job] of pending){
-      // Let in-flight nearby decodes finish so fast scrolling cannot starve the display.
-      if(!keys.has(k) && (jump || oldDirection!==direction || Math.abs(k-id)>Math.max(always?12:4,(always?6:3)*stride))){
-        job.abort();pending.delete(k)
+    selected=id
+    if(!playing){
+      if(id>0){startedMoving=true;if(!transfer)loadPack()}
+      if(!net?.saveData||always){
+        const holdingVideo=!video.hidden&&id===locate(pausedTime).id
+        settle=setTimeout(()=>refine(id),holdingVideo?50:always?110:id?320:1500)
       }
     }
-    queue=[...keys]
-    for(const k of queue)if(pool.has(k)){
-      const image=pool.get(k)
-      pool.delete(k);pool.set(k,image)
+  }
+  function nearest(){
+    if(selected<0||active<0)return -1
+    const a=movieOffsets[active],b=movieOffsets[active+1]
+    for(let d=0;d<b-a;d++){
+      if(selected-d>=a&&packs[selected-d])return selected-d
+      if(selected+d<b&&packs[selected+d])return selected+d
     }
-    pump()
+    return -1
+  }
+  function draw(id,image,rank){
+    if(id<0||image.width===0||!context)return
+    if(canvas.width!==image.width)canvas.width=image.width
+    if(canvas.height!==image.height)canvas.height=image.height
+    context.drawImage(image,0,0)
+    releaseDetail()
+    canvas.hidden=false
+    video.hidden=true
+    canvas.dataset.chapter=pad(active+1)
+    canvas.dataset.frame=id-movieOffsets[active]
+    canvas.dataset.display=rank===1?'preview':'motion'
+    drawn=id
+    drawnRank=rank
+  }
+  async function bitmap(blob){
+    if(window.createImageBitmap){
+      try{return await createImageBitmap(blob)}catch{}
+    }
+    const img=new Image(),src=URL.createObjectURL(blob)
+    img.src=src
+    try{await img.decode();return img}
+    finally{URL.revokeObjectURL(src)}
   }
   function paint(){
-    if(selected===drawn)return
+    if(selected<0||drawn===selected&&drawnRank===3)return
     if(selected===0){
       releaseDetail()
-      canvas.hidden=true;drawn=0;canvas.dataset.chapter='01';canvas.dataset.frame='0'
-      canvas.dataset.display=portrait.matches?'vertical':'flow'
+      canvas.hidden=video.hidden=true
+      canvas.dataset.chapter='01';canvas.dataset.frame='0';canvas.dataset.display='poster'
+      drawn=drawnRank=0
       return
     }
-    let nearest=-1
-    if(pool.has(selected))nearest=selected
-    else for(const id of pool.keys()){
-      if(frames[id].i!==active)continue
-      if((id-selected)*direction>0 || (drawn>=0 && frames[drawn].i===active && (id-drawn)*direction<=0))continue
-      if(nearest<0||Math.abs(id-selected)<Math.abs(nearest-selected))nearest=id
-    }
-    if(nearest<0||nearest===drawn)return
-    const image=pool.get(nearest)
-    if(always){
-      image.alt=''
-      image.id='film-detail'
-      image.dataset.chapter=pad(active+1)
-      image.dataset.frame=frames[nearest].j
-      if(detail)detail.replaceWith(image)
-      else canvas.after(image)
-      detail=image
-      canvas.hidden=true
-    }else{
-      if(canvas.width!==image.width)canvas.width=image.width
-      if(canvas.height!==image.height)canvas.height=image.height
-      context.drawImage(image,0,0)
-      releaseDetail()
-      canvas.hidden=false
-    }
-    drawn=nearest
-    canvas.dataset.chapter=pad(active+1)
-    canvas.dataset.frame=frames[nearest].j
-    canvas.dataset.display=variant
-  }
-  function index(i,n){
-    return Math.min(offsets[i+1]-1,offsets[i]+Math.round(n/(compact?6:1)))
+    const id=nearest()
+    if(id<0)return
+    const {blob,rank}=packs[id]
+    if(drawn===id&&drawnRank>=rank&&video.hidden)return
+    const key=id+'-'+rank
+    if(cache.has(key))return draw(id,cache.get(key),rank)
+    if(painting)return
+    const generation=revision
+    painting=key
+    bitmap(blob).then(image=>{
+      if(revision!==generation||playing&&!sequence||still)return free(image)
+      cache.set(key,image)
+      if(cache.size>14){
+        const first=cache.keys().next().value
+        free(cache.get(first));cache.delete(first)
+      }
+      if(drawn===selected&&drawnRank===3)return
+      if(id>=movieOffsets[active]&&id<movieOffsets[active+1]&&selected>0&&
+         (Math.abs(id-selected)<=Math.abs(drawn-selected)||drawn<movieOffsets[active]||drawn>=movieOffsets[active+1])){
+        draw(id,image,rank)
+      }
+    }).catch(()=>{if(packs[id]?.blob===blob)packs[id]=null}).finally(()=>{
+      if(revision!==generation)return
+      painting=null
+      if(nearest()!==id||packs[id]?.rank!==rank)schedule()
+    })
   }
   function mark(i){
     if(active===i)return
@@ -443,25 +451,22 @@ async function frameImage(img,url,signal){
       }
       return
     }
-    const u=Math.max(0,Math.min(100,-top/range*100))
-    if(adapt&&u!==pos&&!playing){adapt=false;scale()}
-    pos=u
+    if(playing)return
+    pos=Math.max(0,Math.min(100,-top/range*100))
     const i=pos>=100?10:film.findIndex(c=>pos<c.end)
     const {start,end,count}=film[i],t=(pos-start)/(end-start)
     mark(i);explain(i,t)
-    if(!playing){
-      if(pausedAt!==scrollY)pausedAt=-1
-      const label=pos>=99.99?'Повторить':pos>0||pausedAt===0?'Продолжить':'Смотреть фильм'
-      if(playLabel.textContent!==label)playLabel.textContent=label
-    }else if(!sequence)return
+    if(pausedAt!==scrollY)pausedAt=-1
+    const label=pos>=99.99?'Повторить':pos>0||pausedAt===0?'Продолжить':'Смотреть фильм'
+    if(playLabel.textContent!==label)playLabel.textContent=label
     if(-top>range+innerHeight){
-      if(selected>=0)flush()
+      if(selected>=0){stopPacks();flush()}
       return
     }
-    const id=index(i,Math.round(t*(count-1)))
+    if(tier===0&&!transfer&&!net?.saveData)loadPack()
+    const id=movieOffsets[i]+Math.round(t*(count-1))
     if(selected!==id)request(id)
-    paint()
-    if(!video.hidden && drawn===selected)video.hidden=true
+    if(video.hidden||id!==locate(pausedTime).id)paint()
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(render)}
   function timeAt(u){
@@ -469,11 +474,14 @@ async function frameImage(img,url,signal){
     const i=film.findIndex(c=>u<c.end),c=film[i]
     return (lead+movieOffsets[i]+(c.count-1)*(u-c.start)/(c.end-c.start))/fps
   }
-  function follow(seconds){
+  function locate(seconds){
     const frame=Math.max(0,Math.min(movieOffsets.at(-1)-1,seconds*fps-lead))
     const i=movieOffsets.findIndex(n=>n>frame)-1,c=film[i]
     const t=Math.min(1,(frame-movieOffsets[i])/(c.count-1))
-    const y=origin+range*(c.start+t*(c.end-c.start))/100
+    return {i,t,id:Math.round(frame),u:c.start+t*(c.end-c.start)}
+  }
+  function follow(seconds){
+    const y=origin+range*locate(seconds).u/100
     if(Math.abs(scrollY-y)>.49)scrollTo({top:y,behavior:'instant'})
   }
   function pauseFilm(finished=false){
@@ -484,54 +492,97 @@ async function frameImage(img,url,signal){
     run++
     cancelAnimationFrame(playFrame)
     video.pause()
+    if(!sequence&&!video.hidden&&!video.seeking&&video.readyState>=2)lastTime=video.currentTime
     pausedTime=lastTime
+    // Only synchronise the page on a handoff. The player is native video throughout.
+    follow(finished?duration:lastTime)
     pausedAt=finished?-1:scrollY
     play.setAttribute('aria-pressed','false')
     lastMode=''
-    if(finished)follow(duration)
-    // Keep the decoded frame visible until paint or refine replaces it.
     selected=-1
     schedule()
+    if(!finished&&startedMoving)loadPack()
   }
   function useFrames(){
     if(!playing||sequence)return
     sequence=true
+    profile='frames'
     video.pause()
     disposeMovie?.();disposeMovie=null
-    if(video.hasAttribute('src')){
-      video.removeAttribute('src')
-      video.load()
-    }
+    if(video.hasAttribute('src')){video.removeAttribute('src');video.load()}
     clockStart=performance.now()-lastTime*1000
-    schedule()
+    startedMoving=true
+    loadPack()
+  }
+  function mediaURL(which){return 'media/auto/'+which+'-'+orientation+'.mp4'}
+  function preferred(){
+    if(slow()||net?.saveData)return 'lite'
+    return (rate?rate>=560000:net?.downlink>=5)?'hd':'lite'
+  }
+  function warmFilm(){
+    if(playing||still||always||limited()||startedMoving||document.hidden||video.hasAttribute('src'))return
+    if(!video.canPlayType('video/mp4'))return
+    video.muted=true
+    video.preload='auto'
+    video.src=mediaURL(preferred())
+  }
+  function autoMovie(which,at,session){
+    if(run!==session||!playing)return
+    disposeMovie?.();disposeMovie=null
+    profile=which
+    lastTick=performance.now()
+    const controller=new AbortController()
+    disposeMovie=()=>controller.abort()
+    const url=mediaURL(profile)
+    video.muted=true
+    video.playsInline=true
+    video.preload='auto'
+    const fail=()=>{
+      if(controller.signal.aborted||run!==session||!playing)return
+      if(which==='hd')autoMovie('lite',lastTime,session)
+      else useFrames()
+    }
+    video.addEventListener('error',fail,{signal:controller.signal,once:true})
+    try{
+      if(video.getAttribute('src')!==url||video.error)video.src=url
+      if(Math.abs(video.currentTime-at)>.025||video.ended)video.currentTime=at
+      video.play().catch(fail)
+    }catch{fail()}
   }
   function tick(now){
     if(!playing)return
     if(sequence){
       lastTime=(now-clockStart)/1000
       if(lastTime>=duration)return pauseFilm(true)
-      follow(lastTime)
     }else if(video.ended)return pauseFilm(true)
     else if(video.readyState>=2&&!video.paused&&!video.seeking&&video.currentTime!==lastTime){
-      video.hidden=false
+      if(video.hidden)video.hidden=false
       lastTime=video.currentTime
       lastTick=now
-      follow(lastTime)
-    }else if(now-lastTick>(always?120000:14500))useFrames()
-    const waiting=!sequence&&now-lastTick>450
+    }else if(now-lastTick>(profile==='4k'?120000:profile==='hd'?4500:30000)){
+      if(profile==='hd')autoMovie('lite',lastTime,run)
+      else useFrames()
+    }
+    const waiting=!sequence&&now-lastTick>400
     if(play.classList.contains('buffering')!==waiting){
       play.classList.toggle('buffering',waiting)
-      playLabel.textContent=waiting?'Загрузка 4K…':'Пауза'
+      playLabel.textContent=waiting?(profile==='4k'?'Загрузка 4K…':'Загрузка…'):'Пауза'
       play.title=waiting?'Поставить на паузу':''
+    }
+    const {i,t,id}=locate(lastTime)
+    mark(i);explain(i,t)
+    if(sequence){
+      if(id!==selected)request(id)
+      paint()
     }
     playFrame=requestAnimationFrame(tick)
   }
   function startFilm(){
-    if(playing||still)return
+    if(playing)return
+    if(still)mode(false)
     origin=root.getBoundingClientRect().top+scrollY
     const u=Math.min(100,Math.max(0,(scrollY-origin)*100/range))
     const at=pausedAt===scrollY&&u<99.99?pausedTime:timeAt(u)
-    if(adapt){adapt=false;scale()}
     const session=++run
     playing=true
     lastMode=''
@@ -539,16 +590,21 @@ async function frameImage(img,url,signal){
     lastTick=performance.now()
     play.setAttribute('aria-pressed','true')
     playLabel.textContent='Пауза'
-    flush(true)
+    stopDetail()
+    stopPacks()
     if(!at)follow(0)
-    schedule()
-    playFrame=requestAnimationFrame(tick)
-    // Avoid downloading a film on page load or on a slow connection.
     sequence=false
     disposeMovie?.();disposeMovie=null
-    if(compact||!video.canPlayType('video/mp4; codecs="avc1.640034"'))return useFrames()
-    const folder='media/play-'+(portrait.matches?'tall':'wide')+'/'
-    disposeMovie=window.startMovie(video,folder,at,()=>{if(run===session)useFrames()})
+    playFrame=requestAnimationFrame(tick)
+    if(!video.canPlayType('video/mp4'))return useFrames()
+    if(!always){
+      const which=video.getAttribute('src')===mediaURL('lite')&&video.readyState>=2?'lite':preferred()
+      return autoMovie(which,at,session)
+    }
+    profile='4k'
+    disposeMovie=window.startMovie(video,'media/play-'+orientation+'/',at,()=>{
+      if(run===session)autoMovie(preferred(),lastTime,session)
+    })
   }
   play.onclick=()=>playing?pauseFilm():startFilm()
   video.onended=()=>{if(!sequence)pauseFilm(true)}
@@ -581,7 +637,7 @@ async function frameImage(img,url,signal){
       const card=document.createElement('article')
       card.tabIndex=-1
       const poster=film[i].poster/3
-      const compact=lowBandwidth || net?.saveData || /2g|3g/.test(net?.effectiveType)
+      const compact=slow()
       const image=compact?path('low',i,poster-poster%2,'webp'):path('flow',i,poster*3)
       card.innerHTML='<img alt=""><div><span>'+pad(i+1)+' / 11</span><h2>'+title+'</h2><p>'+desc+'</p></div>'
       card.querySelector('img').onerror=e=>{e.target.hidden=true;card.classList.add('no-image')}
@@ -616,7 +672,7 @@ async function frameImage(img,url,signal){
     root.classList.toggle('running',!still)
     lastMode=''
     if(still){
-      flush();canvas.hidden=true;explain(0,0)
+      stopPacks();flush();canvas.hidden=true;explain(0,0)
       stills()
     }
     list.hidden=!still
@@ -646,7 +702,7 @@ async function frameImage(img,url,signal){
   dialog.querySelector('button').onclick=()=>dialog.close()
   dialog.addEventListener('click',e=>{if(e.target.closest('a'))dialog.close()})
   counter.onclick=()=>{dialog.showModal();items[Math.max(0,active)].focus()}
-  quality.onclick=()=>{always=!always;resize()}
+  quality.onclick=()=>{always=!always;selected=-1;resize()}
   function recoverPoster(){
     if(poster.dataset.retried)return
     poster.dataset.retried='1'
@@ -657,13 +713,7 @@ async function frameImage(img,url,signal){
   if(poster.complete&&!poster.naturalWidth)recoverPoster()
   toggle.onclick=()=>mode(!still)
   reduce.addEventListener('change',()=>mode(limited()))
-  net?.addEventListener('change',()=>{
-    if(net.saveData&&!still)mode(true)
-    else{
-      if(net.effectiveType==='4g' && net.downlink>=4){slowFrames=0;lowBandwidth=false}
-      adapt=true
-    }
-  })
+  net?.addEventListener('change',()=>{if(net.saveData&&!still&&!playing)mode(true)})
   addEventListener('scroll',schedule,{passive:true})
   addEventListener('resize',resize)
   // WebKit can report the new CSS aspect ratio after the initial resize event.
@@ -675,10 +725,10 @@ async function frameImage(img,url,signal){
     sections.observe(pin);sections.observe(root)
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){interrupt();stopDetail()}
-    else if(selected>=0&&!detail)refine(selected)
+    if(document.hidden){interrupt();stopDetail();stopPacks()}
+    else if(!still){if(selected>=0&&!detail)request(selected);loadPack();schedule()}
   })
-  addEventListener('pagehide',()=>{interrupt();flush()})
+  addEventListener('pagehide',()=>{interrupt();stopPacks();flush()})
   addEventListener('pageshow',resize)
   mode(limited()||!context,!context)
 })()

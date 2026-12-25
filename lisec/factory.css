@@ -155,3 +155,12 @@
 
 .film-play.buffering svg{outline:2px dotted var(--acid);outline-offset:3px;animation:loading-ring .9s ease-in-out infinite alternate}
 @keyframes loading-ring{0%{outline-color:transparent}100%{outline-color:var(--acid)}}
+
+/* Keep play discoverable, even if reduced motion is enabled. */
+.film-foot .film-play{padding:0 1.13em 0 .78em;background:var(--acid);color:var(--wine);border-radius:999px;gap:.42em;min-height:46px}
+.film-foot .film-play svg{width:1.65em;height:1.65em;padding:0;background:transparent}
+.film-foot .film-play:hover{background:white;text-decoration:none}
+.film-play.buffering svg{outline-color:currentColor}
+@media(max-width:760px),(max-aspect-ratio:4/5){.film-foot .film-play{font-size:13px;min-height:42px}}
+@media(max-width:360px){.film-foot .film-play{padding-inline:.6em .85em;font-size:12px}}
+@media(max-height:530px) and (orientation:landscape){.film-foot .film-play{min-height:34px;font-size:12px}}
