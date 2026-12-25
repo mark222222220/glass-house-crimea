@@ -1,0 +1,143 @@
+/* Local photo-measurement workspace. */
+#gh-measure {
+  --ghm-pad:clamp(20px,3.8vw,32px);
+  background:#ffffff;
+  color:var(--wine);
+  border:0;
+  width:calc(100% - 28px);
+  max-width:556px;
+  max-height:calc(100svh - 36px);
+  padding:var(--ghm-pad);
+  border-radius:3px;
+  margin:auto;
+  font:400 16px/1.45 Onest,Arial,sans-serif;
+  overscroll-behavior:contain;
+}
+#gh-measure:has(.ghm-editor:not([hidden])){max-width:740px}
+#gh-measure::backdrop {background:#101820bf;backdrop-filter:blur(7px)}
+#gh-measure [hidden]{display:none!important}
+#gh-measure :is(h2,button,select,input) {font-family:inherit}
+#gh-measure .ghm-head,#gh-measure .ghm-tools,#gh-measure .ghm-row,
+#gh-measure .ghm-custom,#gh-measure button{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#gh-measure .ghm-head{justify-content:space-between;margin-bottom:16px}
+#gh-measure h2{color:inherit;font-weight:550;font-size:clamp(26px,4vw,36px);line-height:1;letter-spacing:-.05em;margin:0}
+#gh-measure button{
+  background:none;
+  color:inherit;
+  font-size:15px;
+  line-height:1.1;
+  letter-spacing:-.015em;
+  font-weight:500;
+  cursor:pointer;
+  justify-content:center;
+  flex-shrink:0;
+  padding:0;
+  border:0;
+  min-height:42px;
+  border-radius:3px;
+}
+#gh-measure button:disabled{opacity:.42;cursor:default}
+#gh-measure button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+#gh-measure .ghm-icon{width:42px;height:42px;border:1px solid #a9b9c3}
+#gh-measure p,#gh-measure small{display:block;color:#455a68;line-height:1.45;max-width:none;letter-spacing:-.01em;margin:0}
+#gh-measure p{font-size:16px}
+#gh-measure small{font-size:14px}
+#gh-measure .ghm-action{padding:0 24px;min-height:50px;background:var(--bronze);color:var(--wine)}
+#gh-measure .ghm-secondary{background:transparent;color:var(--wine);border:1px solid #82929a}
+#gh-measure .ghm-pick{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  padding:25px 12px;
+  border:1px dashed #235dee;
+  border-radius:3px;
+  margin:23px 0 18px;
+  background:#f3f6f7;
+}
+#gh-measure .ghm-pick.ghm-over{background:var(--bronze);border-color:var(--wine)}
+#gh-measure .ghm-pick>svg{width:100%;height:clamp(92px,17svh,148px);fill:none}
+#gh-measure .ghm-shoot{display:none}
+#gh-measure .ghm-return{margin:0 auto 15px}
+#gh-measure .ghm-load:not(:empty){margin-bottom:16px;color:#235dee}
+#gh-measure .ghm-editor{display:flex;flex-direction:column;gap:12px}
+#gh-measure .ghm-reference label{font-size:14px;min-width:0;color:#455a68}
+#gh-measure .ghm-custom{margin-top:11px}
+#gh-measure .ghm-custom label{width:50%}
+#gh-measure input,#gh-measure select{
+  display:block;
+  color:var(--wine);
+  padding:8px 0;
+  margin-top:1px;
+  line-height:1.25;
+  border-radius:0;
+  font-size:16px;
+  background:none;
+  border:0;
+  border-bottom:1px solid #a9b9c3;
+  width:100%;
+}
+#gh-measure .ghm-guide{color:var(--wine);font-size:16px;font-weight:510}
+#gh-measure canvas{
+  display:block;
+  width:100%;
+  height:clamp(210px,calc(100svh - 428px),510px);
+  aspect-ratio:auto;
+  background:#e4e9ec;
+  border-radius:3px;
+  cursor:crosshair;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#gh-measure .ghm-reference[hidden]~canvas{height:clamp(210px,calc(100svh - 382px),510px)}
+#gh-measure .ghm-reference:has(.ghm-custom:not([hidden]))~canvas{height:clamp(180px,calc(100svh - 502px),480px)}
+#gh-measure canvas:focus-visible{outline:2px solid #235dee;outline-offset:3px}
+#gh-measure canvas.ghm-pan{cursor:grab}
+#gh-measure .ghm-tools{justify-content:flex-end;gap:3px}
+#gh-measure .ghm-scale{min-width:46px;font-size:14px}
+#gh-measure .ghm-undo{margin-right:auto;gap:7px;font-size:14px}
+#gh-measure .ghm-info{min-height:44px}
+#gh-measure .ghm-info.ghm-invalid small{color:#b51c2e}
+#gh-measure .ghm-info strong:not(:empty){display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.045em;font-weight:500;margin-bottom:5px}
+#gh-measure .ghm-editor .ghm-row{justify-content:space-between;margin-top:3px}
+#gh-measure .ghm-editor .ghm-row .ghm-next{min-width:168px}
+@media (hover:hover){
+  #gh-measure button.ghm-action:hover:enabled{background:#235dee;color:#ffffff}
+  #gh-measure .ghm-icon:hover:enabled{background:var(--bronze)}
+}
+@media (pointer:coarse){
+  #gh-measure .ghm-shoot{display:flex}
+  #gh-measure .ghm-drop{display:none}
+}
+@media (max-width:600px){
+  #gh-measure{width:calc(100% - 18px);max-height:calc(100svh - 22px);--ghm-pad:18px;border-radius:3px}
+  #gh-measure .ghm-editor{gap:9px}
+  #gh-measure .ghm-head{margin-bottom:12px}
+  #gh-measure .ghm-action{min-height:47px;font-size:15px;padding:0 18px}
+  #gh-measure .ghm-guide{min-height:43px;font-size:15px}
+  #gh-measure .ghm-pick{padding:24px 6px}
+  #gh-measure .ghm-pick button{padding:0 14px;gap:6px}
+  #gh-measure .ghm-info{min-height:59px}
+  #gh-measure .ghm-scale{min-width:40px}
+  #gh-measure .ghm-info small{line-height:1.37}
+  #gh-measure select{font-size:16px;letter-spacing:-.025em}
+}
+@media (max-width:365px){
+  #gh-measure{--ghm-pad:12px}
+  #gh-measure .ghm-pick .ghm-row{flex-direction:column;width:90%}
+  #gh-measure .ghm-pick button{width:100%}
+  #gh-measure .ghm-action{padding:0 14px;font-size:14px}
+  #gh-measure .ghm-undo{font-size:13px}
+  #gh-measure .ghm-head h2{font-size:24px}
+}
+/* Keep the image still when the result appears and a point is adjusted. */
+#gh-measure .ghm-reference[hidden]~.ghm-info{min-height:70px}
+@media (max-width:600px){
+  #gh-measure .ghm-reference[hidden]~.ghm-info{min-height:94px}
+}

@@ -1,0 +1,211 @@
+{
+  "init": "init.mp4",
+  "codec": "avc1.640034",
+  "mime": "video/mp4; codecs=\"avc1.640034\"",
+  "duration": 21.883333333333333,
+  "width": 1772,
+  "height": 3840,
+  "timescale": 600,
+  "fps": 60.0,
+  "frames": 1313,
+  "segments": [
+    {
+      "file": "0000.m4s",
+      "start": 0.0,
+      "end": 1.0,
+      "duration": 1.0,
+      "bytes": 5134551,
+      "firstFrame": 0,
+      "frames": 60
+    },
+    {
+      "file": "0001.m4s",
+      "start": 1.0,
+      "end": 2.0,
+      "duration": 1.0,
+      "bytes": 5178012,
+      "firstFrame": 60,
+      "frames": 60
+    },
+    {
+      "file": "0002.m4s",
+      "start": 2.0,
+      "end": 3.0,
+      "duration": 1.0,
+      "bytes": 5220728,
+      "firstFrame": 120,
+      "frames": 60
+    },
+    {
+      "file": "0003.m4s",
+      "start": 3.0,
+      "end": 4.0,
+      "duration": 1.0,
+      "bytes": 4720337,
+      "firstFrame": 180,
+      "frames": 60
+    },
+    {
+      "file": "0004.m4s",
+      "start": 4.0,
+      "end": 5.0,
+      "duration": 1.0,
+      "bytes": 4621796,
+      "firstFrame": 240,
+      "frames": 60
+    },
+    {
+      "file": "0005.m4s",
+      "start": 5.0,
+      "end": 6.0,
+      "duration": 1.0,
+      "bytes": 4484046,
+      "firstFrame": 300,
+      "frames": 60
+    },
+    {
+      "file": "0006.m4s",
+      "start": 6.0,
+      "end": 7.0,
+      "duration": 1.0,
+      "bytes": 6052385,
+      "firstFrame": 360,
+      "frames": 60
+    },
+    {
+      "file": "0007.m4s",
+      "start": 7.0,
+      "end": 8.0,
+      "duration": 1.0,
+      "bytes": 4145306,
+      "firstFrame": 420,
+      "frames": 60
+    },
+    {
+      "file": "0008.m4s",
+      "start": 8.0,
+      "end": 9.0,
+      "duration": 1.0,
+      "bytes": 5011606,
+      "firstFrame": 480,
+      "frames": 60
+    },
+    {
+      "file": "0009.m4s",
+      "start": 9.0,
+      "end": 10.0,
+      "duration": 1.0,
+      "bytes": 5171193,
+      "firstFrame": 540,
+      "frames": 60
+    },
+    {
+      "file": "0010.m4s",
+      "start": 10.0,
+      "end": 11.0,
+      "duration": 1.0,
+      "bytes": 5216673,
+      "firstFrame": 600,
+      "frames": 60
+    },
+    {
+      "file": "0011.m4s",
+      "start": 11.0,
+      "end": 12.0,
+      "duration": 1.0,
+      "bytes": 4521233,
+      "firstFrame": 660,
+      "frames": 60
+    },
+    {
+      "file": "0012.m4s",
+      "start": 12.0,
+      "end": 13.0,
+      "duration": 1.0,
+      "bytes": 4623781,
+      "firstFrame": 720,
+      "frames": 60
+    },
+    {
+      "file": "0013.m4s",
+      "start": 13.0,
+      "end": 14.0,
+      "duration": 1.0,
+      "bytes": 5882715,
+      "firstFrame": 780,
+      "frames": 60
+    },
+    {
+      "file": "0014.m4s",
+      "start": 14.0,
+      "end": 15.0,
+      "duration": 1.0,
+      "bytes": 5096375,
+      "firstFrame": 840,
+      "frames": 60
+    },
+    {
+      "file": "0015.m4s",
+      "start": 15.0,
+      "end": 16.0,
+      "duration": 1.0,
+      "bytes": 5013615,
+      "firstFrame": 900,
+      "frames": 60
+    },
+    {
+      "file": "0016.m4s",
+      "start": 16.0,
+      "end": 17.0,
+      "duration": 1.0,
+      "bytes": 4123286,
+      "firstFrame": 960,
+      "frames": 60
+    },
+    {
+      "file": "0017.m4s",
+      "start": 17.0,
+      "end": 18.0,
+      "duration": 1.0,
+      "bytes": 5282743,
+      "firstFrame": 1020,
+      "frames": 60
+    },
+    {
+      "file": "0018.m4s",
+      "start": 18.0,
+      "end": 19.0,
+      "duration": 1.0,
+      "bytes": 4925696,
+      "firstFrame": 1080,
+      "frames": 60
+    },
+    {
+      "file": "0019.m4s",
+      "start": 19.0,
+      "end": 20.0,
+      "duration": 1.0,
+      "bytes": 5326736,
+      "firstFrame": 1140,
+      "frames": 60
+    },
+    {
+      "file": "0020.m4s",
+      "start": 20.0,
+      "end": 21.0,
+      "duration": 1.0,
+      "bytes": 4149654,
+      "firstFrame": 1200,
+      "frames": 60
+    },
+    {
+      "file": "0021.m4s",
+      "start": 21.0,
+      "end": 21.883333333333333,
+      "duration": 0.8833333333333333,
+      "bytes": 740668,
+      "firstFrame": 1260,
+      "frames": 53
+    }
+  ]
+}

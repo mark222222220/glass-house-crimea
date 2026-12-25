@@ -1,0 +1,129 @@
+/* The form uses the specification's three columns as the landing point for dimensions. */
+#quote {
+  --q-rule: #bec9cf;
+  --q-note: #50616f;
+  display: grid;
+  grid-template-columns: minmax(0, .79fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 6vw;
+  padding: clamp(65px,6.2vw,140px) var(--gutter);
+  background: var(--ivory);
+  color: var(--wine);
+  align-items: start;
+}
+#quote h2 {margin: 0; align-self: start; font: 550 clamp(48px,5.75vw,108px)/1 Onest,sans-serif; letter-spacing: -.05em}
+#quote [hidden] {display: none !important}
+#quote :is(p,label,button,summary,small) {margin: 0; letter-spacing: -.012em}
+#quote :is(input,textarea,button,summary,a,#contacts) {scroll-margin-block: calc(var(--header,80px) + 22px) 25svh}
+#quote :is(button,summary) {cursor: pointer}
+#quote button:not(.cta) {background: none; color: inherit; padding: 0; border: 0; font: inherit}
+#quote svg {width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round}
+#quote a:hover, #quote button:not(.cta):hover, #quote summary:hover {color: var(--copper)}
+#quote :focus-visible {outline: 2px solid var(--copper); outline-offset: 3px}
+#request-form {grid-column: 2; grid-row: 1/3; min-width: 0; width: 100%; max-width: 830px; justify-self: end; background: #fff; padding: clamp(24px,3.2vw,62px); font: 400 clamp(15px,1.08vw,18px)/1.45 Onest, sans-serif}
+#quote :is(.q-modes, .q-fields, .q-dims) {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(20px,2.1vw,38px)}
+#quote .q-modes {
+  font-size: clamp(17px,1.46vw,24px);
+  letter-spacing: -.03em;
+  gap: 0;
+  border-bottom: 1px solid var(--q-rule);
+  margin-bottom: clamp(24px,2.3vw,40px);
+}
+#quote .q-modes button {padding: 9px 0 15px; color: var(--q-note); text-align: center; border-radius: 0; letter-spacing: inherit}
+#quote .q-modes button[aria-pressed=true] {color: var(--copper); font-weight: 560; box-shadow: 0 2px 0 var(--copper)}
+#quote .q-dims {grid-template-columns: repeat(3,minmax(0,1fr))}
+#request-form label {display: block; min-width: 0; font-size: clamp(14px,1.04vw,17px); font-weight: 520; line-height: 1.3}
+#request-form label span {color: var(--q-note); font-weight: 400}
+#request-form :is(input:not([type=checkbox]),textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--q-rule);
+  padding: 10px 0;
+  background: none;
+  font: 400 clamp(16px,1.22vw,21px)/1.35 Onest, sans-serif;
+  letter-spacing: -.018em;
+  color: var(--wine);
+  -webkit-appearance: none;
+  appearance: none;
+}
+#request-form input[type=number] {font-size: clamp(20px,1.67vw,28px); font-variant-numeric: tabular-nums; appearance: textfield}
+#request-form input::-webkit-inner-spin-button, #request-form input::-webkit-outer-spin-button {appearance: none; margin: 0}
+#request-form input[type=date] {text-align: left}
+#request-form input[type=date]::-webkit-date-and-time-value {text-align: left; min-height: 22px}
+#request-form textarea {resize: vertical; min-height: 54px}
+#request-form :is(input:not([type=checkbox]),textarea):focus {outline: none; box-shadow: 0 1px 0 var(--copper); border-color: var(--copper)}
+#request-form input[aria-invalid=true] {border-color: #b51c2e}
+#request-form :is(input,textarea)::placeholder {color: #627381; opacity: 1}
+#quote .q-tools, #quote .q-check, #quote #measure, #q-options > div, #contacts .q-mail {display: flex; align-items: center}
+#quote .q-tools {flex-wrap: wrap; column-gap: 18px; justify-content: space-between; margin-top: 6px; font-size: clamp(14px, 1.04vw,17px)}
+#quote .q-check, #quote #measure {min-height: 44px; cursor: pointer; gap: 9px; font-weight: 500}
+#quote #unknown {width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--copper)}
+#quote #measure {color: var(--copper)}
+#quote #measure:hover {text-decoration: underline; text-underline-offset: 4px}
+#quote #area:not(:empty) {display: inline-block; margin-top: 6px; font-size: 1.07em; font-weight: 550; background: var(--bronze); padding: 3px 8px; font-variant-numeric: tabular-nums}
+#quote #measured {margin-top: 3px; font-size: 14px; color: var(--q-note)}
+#quote #q-spec p {font-size: 1.1em; max-width: 42ch; margin-bottom: 20px}
+#quote .q-fields {margin: clamp(18px,1.75vw,30px) 0}
+#q-options > div {gap: 16px; justify-content: space-between; border-bottom: 1px solid var(--q-rule); margin: -4px 0 24px; padding: 2px 0}
+#q-options span {overflow-wrap: anywhere}
+#q-options button,#contacts .q-copy {display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0}
+#quote .q-send {margin-top: clamp(22px,2.1vw,36px)}
+#quote .q-error:not(:empty) {margin: 8px 0 0; font-size: 15px; color: #b51c2e}
+#quote .q-fields + .q-error:not(:empty) {margin: -8px 0 16px}
+#quote .q-send .cta {font-size: clamp(16px,1.1vw,19px); line-height: 1.3; border: 0; justify-content: center; text-align: center}
+#quote #q-tip {color: var(--q-note); font-size: clamp(14px,1vw,16px); margin-top: 14px; max-width: 52ch}
+#quote summary {display: inline-flex; gap: 10px; align-items: center; min-height: 44px; font-size: clamp(14px,1vw,16px); font-weight: 500; list-style: none}
+#quote summary::-webkit-details-marker {display: none}
+#quote summary::after {content: ""; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg)}
+#quote details[open] summary::after {transform: translateY(2px) rotate(-135deg)}
+#quote .q-draft {font-size: 15px; line-height: 1.5; padding: 1em 0; border-top: 1px solid var(--q-rule); overflow-wrap: anywhere}
+#quote .q-subject {font-weight: 550; margin-bottom: 12px}
+#quote .q-message {white-space: pre-wrap; user-select: text}
+#quote .q-draft .q-copy {min-height: 44px; text-decoration: underline; text-underline-offset: 4px}
+#quote small[role=status]:not(:empty) {display: block; font-size: 14px; color: var(--copper)}
+#contacts {grid-column: 1; grid-row: 2; margin-top: clamp(34px,4.6vw,80px); width: fit-content; max-width: 100%; font-style: normal; line-height: 1.45}
+#contacts .q-line {display: inline-block; font-size: clamp(21px,2.2vw,40px); font-weight: 500; line-height: 1.55; letter-spacing: -.044em; color: inherit; text-decoration: none}
+#contacts .q-mail {gap: 4px}
+#quote #contacts .q-copy {color: var(--copper)}
+#quote #contacts .q-copy:hover {color: var(--wine)}
+#contacts p {font-size: clamp(16px,1.28vw,22px); padding-top: clamp(25px,2.8vw,46px)}
+#contacts .text-link {display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: clamp(15px,1.05vw,19px)}
+@media(max-width: 1080px) {
+  #quote {grid-template-columns: minmax(0,.7fr) minmax(0,1fr); column-gap: 3vw}
+  #quote .q-tools {column-gap: 12px}
+  #quote .q-check, #quote #measure {gap: 6px}
+}
+@media(max-width: 840px) {
+  #quote {display: block; padding-block: 60px}
+  #quote h2, #request-form, #contacts {margin-inline: auto; width: 100%; max-width: 560px}
+  #quote h2 {margin-bottom: 30px; font-size: clamp(42px,11.8vw,68px)}
+  #quote .q-modes {font-size: clamp(16px,4.4vw,20px)}
+  #quote .q-modes button {padding-block: 10px 12px}
+  #quote .q-dims {gap: 12px}
+  #quote .q-dims label {font-size: clamp(12px,3.55vw,15px)}
+  #quote .q-send .cta {width: 100%; padding-inline: 16px}
+  #contacts {border-top: 1px solid var(--q-rule); padding-top: 32px}
+  #contacts .q-line {font-size: clamp(21px,6.45vw,32px)}
+}
+@media(max-width: 640px) {
+  #request-form {margin-inline: calc(-1 * var(--gutter)); width: auto; max-width: none; padding: 22px var(--gutter)}
+  #contacts {margin-top: 0; border-top: 0}
+}
+@media(max-width: 475px) {
+  #quote .q-fields {grid-template-columns: minmax(0,1fr); row-gap: 17px}
+  #quote .q-dims {gap: 10px}
+  #quote .q-tools {flex-direction: column; align-items: flex-start}
+  #quote .q-check, #quote #measure {gap: 9px; font-size: 15px; min-height: 42px}
+  #quote .q-modes {grid-template-columns: .87fr 1.13fr}
+  #quote .q-send .cta {font-size: 15px; gap: 8px}
+}
+@media(max-width: 370px) {
+  #quote .q-modes {font-size: 15px}
+  #quote .q-dims {gap: 8px}
+  #quote .q-dims label {font-size: 12px}
+}
